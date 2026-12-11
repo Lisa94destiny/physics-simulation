@@ -3,562 +3,412 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>振动与波动 - 物理可视化教学平台</title>
-    <!-- Tailwind CSS -->
+    <title>振动与波动 · Atelier Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Math.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.12.0/math.min.js"></script>
-    <!-- p5.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
-    <!-- Font Awesome -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', '"Noto Serif SC"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        alabaster: '#FAF7F2', parchment: '#F2ECE3', obsidian: '#171513',
+                        stone: '#5B554E', muted: '#8F877E', amberburn: '#C86D2D',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/atelier-theme.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- 搜索组件 -->
     <script src="search.js" defer></script>
-    <!-- 自定义样式 -->
-    <style>
-        /* 自定义颜色变量 */
-        :root {
-            --primary: #5E6AD2;
-            --primary-light: #8D91E2;
-            --secondary: #10B981;
-            --accent: #F59E0B;
-            --dark: #111827;
-            --light: #F9FAFB;
-            --gray: #6B7280;
-            --light-gray: #E5E7EB;
-        }
-        
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            color: var(--dark);
-            background-color: var(--light);
-        }
-        
-        .card {
-            transition: all 0.3s ease;
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-        
-        .btn {
-            transition: transform 0.2s ease;
-        }
-        
-        .btn:hover {
-            transform: scale(1.05);
-        }
-        
-        input:focus, select:focus, textarea:focus {
-            box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.3);
-            border-color: var(--primary);
-        }
-    </style>
+    <script src="../assets/js/atelier-core.js" defer></script>
 </head>
-<body>
-    <!-- 导航栏 -->
-    <nav class="bg-white shadow-sm sticky top-0 z-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <a href="../index.html" class="flex items-center text-xl font-semibold text-gray-800">
-                        <i class="fas fa-arrow-left mr-2 text-indigo-600"></i>
-                        返回首页
-                    </a>
-                </div>
-                <div class="flex items-center space-x-4">
+<body class="selection:bg-[#F3D8BE] selection:text-obsidian">
+    <div class="grain-overlay"></div>
+    <div id="scroll-progress"></div>
+    <div id="cursor-glow"></div>
+
+    <!-- Bespoke Waves Opening Curtain: Pebble Into Still Lake Ripples -->
+    <div id="intro-curtain" role="dialog" aria-label="Waves intro" title="点击跳过 / Click to enter">
+        <canvas id="curtain-canvas"></canvas>
+        <div class="curtain-label-box mt-48 sm:mt-56">
+            <p class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian tracking-wide" data-i18n="curtain.title">振动与波动展厅</p>
+            <p class="font-mono text-[11px] uppercase tracking-[0.26em] text-muted mt-2" data-i18n="curtain.sub">03 · WAVES &amp; OSCILLATIONS · HARMONIC RIPPLES</p>
+        </div>
+    </div>
+
+    <nav id="main-nav" class="luminous-nav sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="flex justify-between items-center h-[72px]">
+                <a href="../index.html" class="flex items-center gap-3.5 group">
+                    <div class="w-10 h-10 rounded-full border border-obsidian/15 bg-white/80 flex items-center justify-center shadow-sm group-hover:border-amberburn/50 transition-colors">
+                        <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="18" cy="18" r="14" stroke="#171513" stroke-opacity="0.16" stroke-width="1.1"/>
+                            <polygon points="18,7.5 26.5,24 9.5,24" stroke="#171513" stroke-width="1.5" stroke-linejoin="round" fill="rgba(200,109,45,0.08)"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-xl font-bold tracking-tight text-obsidian leading-none" data-i18n="brand.title">物理可视化教学</span>
+                        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted mt-1 leading-none" data-i18n="brand.subtitle">ATELIER PHYSICS</span>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex items-center gap-7">
+                    <a href="../index.html" class="nav-link" data-i18n="nav.home">返回首页</a>
                     <div class="relative">
-                        <button id="category-dropdown" class="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">
-                            <span>物理领域</span>
-                            <i class="fas fa-chevron-down ml-1"></i>
+                        <button id="category-dropdown" type="button" class="nav-link inline-flex items-center gap-1.5">
+                            <span data-i18n="nav.domains">六大领域</span>
+                            <i class="fas fa-chevron-down text-[10px] opacity-60"></i>
                         </button>
-                        <div id="category-menu" class="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-20">
-                            <div class="py-1" role="menu" aria-orientation="vertical">
-                                <a href="mechanics.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">力学</a>
-                                <a href="electromagnetism.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">电磁学</a>
-                                <a href="waves.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 font-semibold" role="menuitem">振动与波动</a>
-                                <a href="optics-modern.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">光学与现代物理</a>
-                                <a href="interdisciplinary.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">交叉领域与实验技能</a>
-                            </div>
+                        <div id="category-menu" class="domain-dropdown hidden absolute left-0 mt-3 w-64 p-2 z-50">
+                            <a href="mechanics.html" class="domain-dropdown-item"><span data-i18n="nav.mechanics">力学</span><span class="font-mono text-[10px] text-muted">01</span></a>
+                            <a href="electromagnetism.html" class="domain-dropdown-item"><span data-i18n="nav.em">电磁学</span><span class="font-mono text-[10px] text-muted">02</span></a>
+                            <a href="waves.html" class="domain-dropdown-item is-current"><span data-i18n="nav.waves">振动与波动</span><span class="font-mono text-[10px] text-amberburn">03</span></a>
+                            <a href="optics-modern.html" class="domain-dropdown-item"><span data-i18n="nav.optics">光学</span><span class="font-mono text-[10px] text-muted">04</span></a>
+                            <a href="atomic-modern.html" class="domain-dropdown-item"><span data-i18n="nav.atomic">原子物理与近代物理</span><span class="font-mono text-[10px] text-muted">05</span></a>
+                            <a href="interdisciplinary.html" class="domain-dropdown-item"><span data-i18n="nav.inter">交叉领域与实验技能</span><span class="font-mono text-[10px] text-muted">06</span></a>
                         </div>
+                    </div>
+                    <a href="#modules" class="nav-link" data-i18n="nav.modules">实验模块</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center space-x-4">
+                        <button id="lang-toggle-btn" type="button" class="lang-toggle" aria-label="Switch Language">
+                            <span class="lang-option active" data-lang="zh">中</span>
+                            <span class="lang-option" data-lang="en">EN</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button id="lang-toggle-mobile" type="button" class="lang-toggle" aria-label="Switch Language">
+                            <span class="lang-option active" data-lang="zh">中</span>
+                            <span class="lang-option" data-lang="en">EN</span>
+                        </button>
+                        <button id="mobile-menu-button" type="button" class="w-9 h-9 rounded-full bg-white/80 border border-obsidian/10 flex items-center justify-center text-stone">
+                            <i class="fas fa-bars text-sm"></i>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-alabaster/95 backdrop-blur-xl border-b border-obsidian/10">
+            <div class="px-2 pt-2 pb-3 space-y-1 px-5">
+                <a href="../index.html" class="block px-3 py-2 rounded-xl text-sm font-semibold text-obsidian" data-i18n="nav.home">返回首页</a>
+                <a href="mechanics.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.mechanics">力学</a>
+                <a href="electromagnetism.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.em">电磁学</a>
+                <a href="waves.html" class="block px-3 py-2 rounded-xl text-sm font-semibold text-amberburn" data-i18n="nav.waves">振动与波动</a>
+                <a href="optics-modern.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.optics">光学</a>
+                <a href="atomic-modern.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.atomic">原子物理与近代物理</a>
+                <a href="interdisciplinary.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.inter">交叉领域与实验技能</a>
+            </div>
+        </div>
     </nav>
 
-    <!-- 主要内容 -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- 振动与波动介绍 -->
-        <section class="mb-12">
-            <div class="bg-gradient-to-r from-teal-500 to-green-600 rounded-xl shadow-lg overflow-hidden">
-                <div class="md:flex">
-                    <div class="md:flex-1 p-8 md:p-12 text-white">
-                        <h1 class="text-3xl md:text-4xl font-bold mb-4">振动与波动</h1>
-                        <p class="text-lg md:text-xl mb-6 opacity-90">研究周期性运动与波的传播规律</p>
-                        <p class="mb-8 opacity-80">振动与波动是物理学的重要分支，研究物体的周期性运动和波的传播特性。从简谐运动到声波、光波，波动现象无处不在，是理解自然界许多现象的关键。</p>
-                    </div>
-                    <div class="md:flex-1 flex items-center justify-center p-8 md:p-12 bg-teal-800 bg-opacity-30">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="rounded-lg shadow-lg max-h-80 w-full" style="background-color: rgba(255,255,255,0.1)">
-                            <!-- 波动基线 -->
-                            <line x1="20" y1="100" x2="180" y2="100" stroke="#ffffff" stroke-width="1" opacity="0.5" />
-                            
-                            <!-- 波浪线 1 -->
-                            <path d="M 20,100 Q 35,60 50,100 Q 65,140 80,100 Q 95,60 110,100 Q 125,140 140,100 Q 155,60 170,100 Q 185,140 200,100" 
-                                  stroke="#ffffff" stroke-width="3" fill="none" />
-                            
-                            <!-- 波浪线 2 -->
-                            <path d="M 20,100 Q 42.5,70 65,100 Q 87.5,130 110,100 Q 132.5,70 155,100 Q 177.5,130 200,100" 
-                                  stroke="#ffffff" stroke-width="2" fill="none" opacity="0.6" />
-                            
-                            <!-- 振动物体 -->
-                            <circle cx="50" cy="100" r="6" fill="#ffffff" />
-                            <circle cx="110" cy="100" r="6" fill="#ffffff" />
-                            <circle cx="170" cy="100" r="6" fill="#ffffff" />
-                        </svg>
-                    </div>
+    <header class="relative overflow-hidden border-b border-obsidian/[0.06]">
+        <canvas id="domain-hero-canvas" class="absolute inset-0 w-full h-full pointer-events-auto cursor-crosshair"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/92 via-[#FAF7F2]/70 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 relative z-10 pointer-events-none">
+            <div class="max-w-2xl pointer-events-auto">
+                <div class="hero-stagger hero-d1 flex items-center gap-2 text-xs font-mono text-muted mb-5">
+                    <a href="../index.html" class="hover:text-obsidian transition-colors" data-i18n="nav.home">返回首页</a>
+                    <span>/</span>
+                    <span class="text-amberburn" data-i18n="nav.waves">振动与波动</span>
+                </div>
+                <h1 class="hero-stagger hero-d2 font-serif text-4xl sm:text-6xl font-semibold text-obsidian tracking-tight leading-[1.12] mb-5">
+                    <span data-i18n="hero.title">振动与波动 · </span><span class="italic serif-shimmer" data-i18n="hero.accent">韵律与叠加的诗意</span>
+                </h1>
+                <p class="hero-stagger hero-d3 text-base sm:text-lg text-stone leading-relaxed mb-8" data-i18n="hero.desc">
+                    从一粒石子激起的水波涟漪到多普勒频移与简谐辅助圆，用视觉感知波在时空中的优雅传播。
+                </p>
+
+                <div class="hero-stagger hero-d4 flex flex-wrap items-center gap-3">
+                    <button type="button" class="filter-pill active" data-filter="all" data-i18n="filter.all">全部实验 (8)</button>
+                    <button type="button" class="filter-pill" data-filter="ready" data-i18n="filter.ready">可立即体验 (6)</button>
+                    <button type="button" class="filter-pill" data-filter="wip" data-i18n="filter.wip">筹备中 (2)</button>
                 </div>
             </div>
-        </section>
+        </div>
+    </header>
 
-        <!-- 搜索和过滤部分 -->
-        <section class="mb-8">
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <div class="md:flex md:items-center md:justify-between">
-                    <div class="relative md:w-1/2">
-                        <input type="text" id="search-input" placeholder="搜索振动与波动模块..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-                        <div class="absolute left-3 top-2.5 text-gray-400">
-                            <i class="fas fa-search"></i>
-                        </div>
-                    </div>
-                    <div class="mt-4 md:mt-0 flex space-x-3">
-                        <select id="filter-difficulty" class="rounded-md border border-gray-300 px-4 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-                            <option value="all">所有难度</option>
-                            <option value="basic">基础</option>
-                            <option value="intermediate">中级</option>
-                            <option value="advanced">高级</option>
-                        </select>
-                        <select id="filter-category" class="rounded-md border border-gray-300 px-4 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
-                            <option value="all">所有分类</option>
-                            <option value="oscillation">振动</option>
-                            <option value="mechanical-wave">机械波</option>
-                            <option value="sound">声学</option>
-                            <option value="wave-properties">波的性质</option>
-                            <option value="resonance">共振现象</option>
-                        </select>
-                    </div>
+    <main id="modules" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- 1. 横波理解 (Ready) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="ready">
+                <div class="art-stage bg-gradient-to-br from-[#E9F3F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="status.ready">可交互</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="20" y1="65" x2="200" y2="65" stroke="#171513" stroke-opacity="0.2" stroke-width="1"/>
+                        <g class="wave-glide"><path d="M16 65 Q46 25 76 65 T136 65 T196 65" fill="none" stroke="#3AA89A" stroke-width="2.2" stroke-linecap="round"/></g>
+                        <circle cx="76" cy="65" r="4" fill="#C86D2D"/>
+                        <line x1="106" y1="65" x2="106" y2="45" stroke="#C86D2D" stroke-width="1.6"/>
+                    </svg>
                 </div>
-            </div>
-        </section>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m1.title">横波理解</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m1.desc">同步对比波形图与质点振动图像，深入理解质点上下振动与波向前传播的关系。</p>
+                    <a href="../simulations/waves/transverse/transverse_wave.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm"><span data-i18n="action.launch">进入实验</span><i class="fas fa-arrow-right text-[11px]"></i></a>
+                </div>
+            </article>
 
-        <!-- 模块列表 -->
-        <section class="mb-12">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">振动与波动模块</h2>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 横波理解 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="wave-properties" data-difficulty="intermediate">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 波形 -->
-                            <line x1="30" y1="100" x2="170" y2="100" stroke="#6B7280" stroke-width="1" opacity="0.5"/>
-                            <path d="M 30,100 Q 50,70 70,100 Q 90,130 110,100 Q 130,70 150,100 Q 170,130 190,100" stroke="#3B82F6" stroke-width="2.5" fill="none"/>
-                            
-                            <!-- 质点 -->
-                            <circle cx="50" cy="85" r="6" fill="#F59E0B"/>
-                            <circle cx="80" cy="115" r="6" fill="#F59E0B"/>
-                            <circle cx="110" cy="85" r="6" fill="#F59E0B"/>
-                            <circle cx="140" cy="115" r="6" fill="#F59E0B"/>
-                            
-                            <!-- 坐标系 -->
-                            <line x1="30" y1="150" x2="170" y2="150" stroke="#6B7280" stroke-width="1.5" opacity="0.7"/>
-                            <line x1="30" y1="170" x2="30" y2="130" stroke="#6B7280" stroke-width="1.5" opacity="0.7"/>
-                            
-                            <text x="170" y="165" font-size="10" fill="#6B7280">x</text>
-                            <text x="20" y="135" font-size="10" fill="#6B7280">y</text>
-                            
-                            <!-- 振动图 -->
-                            <path d="M 50,170 Q 60,160 70,170 Q 80,180 90,170" stroke="#10B981" stroke-width="1.5" fill="none"/>
-                            <line x1="70" y1="150" x2="70" y2="190" stroke="#6B7280" stroke-width="1" stroke-dasharray="2,2"/>
-                            <line x1="70" y1="170" x2="110" y2="170" stroke="#6B7280" stroke-width="1" opacity="0.5"/>
-                            <text x="105" y="165" font-size="8" fill="#6B7280">t</text>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">横波理解</h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">了解横波的性质、传播特性与空间分布，探索质点振动与波传播的关系。</p>
-                        <a href="../simulations/waves/transverse/transverse_wave.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 2. 弹簧振子 (Ready) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="ready" style="transition-delay:0.06s;">
+                <div class="art-stage bg-gradient-to-br from-[#ECF4F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="status.ready">可交互</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="28" y1="30" x2="28" y2="100" stroke="#171513" stroke-width="2.5" stroke-linecap="round"/>
+                        <polyline points="28,65 44,53 56,77 68,53 80,77 92,53 104,77 116,65" fill="none" stroke="#3AA89A" stroke-width="2" stroke-linejoin="round"/>
+                        <rect x="116" y="48" width="32" height="34" rx="6" fill="#C86D2D"/>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m2.title">弹簧振子</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m2.desc">研究弹簧振子的简谐运动规律，观察回复力、劲度系数、质量与振幅的关系。</p>
+                    <a href="../simulations/waves/spring.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm"><span data-i18n="action.launch">进入实验</span><i class="fas fa-arrow-right text-[11px]"></i></a>
+                </div>
+            </article>
 
-                <!-- 弹簧振子 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="oscillation" data-difficulty="basic">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 顶部固定点 -->
-                            <rect x="85" y="20" width="30" height="10" rx="2" fill="#6B7280"/>
-                            
-                            <!-- 弹簧 -->
-                            <path d="M 100,30 L 100,40 L 90,45 L 110,50 L 90,55 L 110,60 L 90,65 L 110,70 L 90,75 L 110,80 L 90,85 L 110,90 L 90,95 L 110,100 L 100,105" stroke="#6B7280" stroke-width="2" fill="none"/>
-                            
-                            <!-- 质量块 -->
-                            <rect x="80" y="105" width="40" height="25" rx="3" fill="#3B82F6"/>
-                            
-                            <!-- 振动轨迹 -->
-                            <line x1="60" y1="130" x2="140" y2="130" stroke="#6B7280" stroke-width="1" stroke-dasharray="3,2"/>
-                            <line x1="60" y1="150" x2="140" y2="150" stroke="#6B7280" stroke-width="1" stroke-dasharray="3,2"/>
-                            <path d="M 100,130 Q 115,140 100,150 Q 85,160 100,170" stroke="#10B981" stroke-width="1.5" fill="none" stroke-dasharray="3,1"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">弹簧振子</h3>
-                            <span class="text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded">基础</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">研究弹簧振子的简谐运动规律，探索力、质量和振幅之间的关系。</p>
-                        <a href="../simulations/waves/spring.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 3. 波的二维干涉 (Ready) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="ready" style="transition-delay:0.12s;">
+                <div class="art-stage bg-gradient-to-br from-[#E9F3F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="status.ready">可交互</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="78" cy="65" r="14" fill="none" stroke="#3AA89A" stroke-width="1.3"/>
+                        <circle cx="78" cy="65" r="28" fill="none" stroke="#3AA89A" stroke-opacity="0.5" stroke-width="1.2"/>
+                        <circle cx="78" cy="65" r="42" fill="none" stroke="#3AA89A" stroke-opacity="0.25" stroke-width="1"/>
+                        <circle cx="142" cy="65" r="14" fill="none" stroke="#C86D2D" stroke-width="1.3"/>
+                        <circle cx="142" cy="65" r="28" fill="none" stroke="#C86D2D" stroke-opacity="0.5" stroke-width="1.2"/>
+                        <circle cx="142" cy="65" r="42" fill="none" stroke="#C86D2D" stroke-opacity="0.25" stroke-width="1"/>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m3.title">波的二维干涉</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m3.desc">观察两个相干波源在二维水面形成的稳定加强/减弱干涉图样。</p>
+                    <a href="../simulations/waves/wave2d.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm"><span data-i18n="action.launch">进入实验</span><i class="fas fa-arrow-right text-[11px]"></i></a>
+                </div>
+            </article>
 
-                <!-- 波的二维干涉 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="wave-properties" data-difficulty="intermediate">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 水池 -->
-                            <rect x="30" y="30" width="140" height="140" rx="5" fill="#E5E7EB" opacity="0.5"/>
-                            
-                            <!-- 波源1 -->
-                            <circle cx="70" cy="80" r="5" fill="#3B82F6"/>
-                            <!-- 波源1的波纹 -->
-                            <circle cx="70" cy="80" r="15" fill="none" stroke="#3B82F6" stroke-width="1"/>
-                            <circle cx="70" cy="80" r="30" fill="none" stroke="#3B82F6" stroke-width="1"/>
-                            <circle cx="70" cy="80" r="45" fill="none" stroke="#3B82F6" stroke-width="1"/>
-                            <circle cx="70" cy="80" r="60" fill="none" stroke="#3B82F6" stroke-width="1"/>
-                            
-                            <!-- 波源2 -->
-                            <circle cx="130" cy="80" r="5" fill="#EF4444"/>
-                            <!-- 波源2的波纹 -->
-                            <circle cx="130" cy="80" r="15" fill="none" stroke="#EF4444" stroke-width="1"/>
-                            <circle cx="130" cy="80" r="30" fill="none" stroke="#EF4444" stroke-width="1"/>
-                            <circle cx="130" cy="80" r="45" fill="none" stroke="#EF4444" stroke-width="1"/>
-                            <circle cx="130" cy="80" r="60" fill="none" stroke="#EF4444" stroke-width="1"/>
-                            
-                            <!-- 干涉条纹 -->
-                            <path d="M 70,120 Q 100,125 130,120" stroke="#10B981" stroke-width="1.5" fill="none" stroke-dasharray="2,1"/>
-                            <path d="M 65,130 Q 100,140 135,130" stroke="#10B981" stroke-width="1.5" fill="none" stroke-dasharray="2,1"/>
-                            <path d="M 60,140 Q 100,155 140,140" stroke="#10B981" stroke-width="1.5" fill="none" stroke-dasharray="2,1"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">波的二维干涉</h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">观察两个相干波源产生的干涉图样，研究波的叠加原理。</p>
-                        <a href="../simulations/waves/wave2d.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 4. 波的叠加 (Ready) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="ready">
+                <div class="art-stage bg-gradient-to-br from-[#E9F3F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="status.ready">可交互</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22 65 Q52 44 82 65 T142 65 T202 65" fill="none" stroke="#4B7DD1" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3"/>
+                        <path d="M22 65 Q52 86 82 65 T142 65 T202 65" fill="none" stroke="#3AA89A" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3"/>
+                        <path d="M22 65 Q52 24 82 65 T142 65 T202 65" fill="none" stroke="#C86D2D" stroke-width="2.2"/>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m4.title">波的叠加</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m4.desc">研究波的独立传播与叠加原理，观察驻波、拍频与复合波形演化。</p>
+                    <a href="../simulations/waves/wave-sum.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm"><span data-i18n="action.launch">进入实验</span><i class="fas fa-arrow-right text-[11px]"></i></a>
+                </div>
+            </article>
 
-                <!-- 波的叠加 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="wave-properties" data-difficulty="intermediate">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 波形叠加 -->
-                            <line x1="30" y1="100" x2="170" y2="100" stroke="#6B7280" stroke-width="1" opacity="0.5"/>
-                            
-                            <!-- 波形1 -->
-                            <path d="M 30,100 Q 50,80 70,100 Q 90,120 110,100 Q 130,80 150,100 Q 170,120 190,100" stroke="#3B82F6" stroke-width="1.5" fill="none"/>
-                            
-                            <!-- 波形2 -->
-                            <path d="M 30,100 Q 40,85 50,100 Q 60,115 70,100 Q 80,85 90,100 Q 100,115 110,100 Q 120,85 130,100 Q 140,115 150,100 Q 160,85 170,100" stroke="#F59E0B" stroke-width="1.5" fill="none"/>
-                            
-                            <!-- 合成波 -->
-                            <path d="M 30,100 Q 45,65 60,100 Q 75,135 90,100 Q 105,65 120,100 Q 135,135 150,100 Q 165,65 180,100" stroke="#10B981" stroke-width="2" fill="none" stroke-dasharray="3,1"/>
-                            
-                            <!-- 标记 -->
-                            <circle cx="60" cy="100" r="3" fill="#EF4444"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">波的叠加</h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">研究波的叠加原理，观察相同频率和不同频率波叠加后的形态变化。</p>
-                        <a href="../simulations/waves/wave-sum.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 5. 多普勒效应 (Ready) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="ready" style="transition-delay:0.06s;">
+                <div class="art-stage bg-gradient-to-br from-[#E9F3F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="status.ready">可交互</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="96" cy="65" r="44" fill="none" stroke="#3AA89A" stroke-opacity="0.35" stroke-width="1.2"/>
+                        <circle cx="112" cy="65" r="30" fill="none" stroke="#3AA89A" stroke-opacity="0.55" stroke-width="1.3"/>
+                        <circle cx="126" cy="65" r="16" fill="none" stroke="#3AA89A" stroke-width="1.5"/>
+                        <circle cx="136" cy="65" r="4.5" fill="#C86D2D"/>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m5.title">多普勒效应</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m5.desc">模拟波源高速运动时的波前压缩与拉伸，直观体验声波频移与音爆现象。</p>
+                    <a href="../simulations/waves/doppler.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm"><span data-i18n="action.launch">进入实验</span><i class="fas fa-arrow-right text-[11px]"></i></a>
+                </div>
+            </article>
 
-                <!-- 多普勒效应 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="sound" data-difficulty="intermediate">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 背景道路 -->
-                            <rect x="20" y="120" width="160" height="30" fill="#64748B" opacity="0.3"/>
-                            <line x1="20" y1="135" x2="180" y2="135" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5,5"/>
-                            
-                            <!-- 波源（警车） -->
-                            <rect x="80" y="125" width="20" height="10" fill="#EF4444"/>
-                            <rect x="78" y="120" width="24" height="5" fill="#3B82F6"/>
-                            <circle cx="85" cy="140" r="5" fill="#000000" opacity="0.7"/>
-                            <circle cx="95" cy="140" r="5" fill="#000000" opacity="0.7"/>
-                            
-                            <!-- 观察者 -->
-                            <circle cx="40" cy="110" r="7" fill="#10B981"/>
-                            <rect x="37" y="117" width="6" height="15" fill="#10B981"/>
-                            
-                            <!-- 波前传播 - 左侧压缩 -->
-                            <circle cx="80" cy="130" r="10" fill="none" stroke="#3B82F6" stroke-width="1" opacity="0.8"/>
-                            <circle cx="80" cy="130" r="20" fill="none" stroke="#3B82F6" stroke-width="1" opacity="0.7"/>
-                            <circle cx="80" cy="130" r="30" fill="none" stroke="#3B82F6" stroke-width="1" opacity="0.6"/>
-                            
-                            <!-- 波前传播 - 右侧拉伸 -->
-                            <circle cx="100" cy="130" r="15" fill="none" stroke="#EF4444" stroke-width="1" opacity="0.8"/>
-                            <circle cx="100" cy="130" r="35" fill="none" stroke="#EF4444" stroke-width="1" opacity="0.7"/>
-                            <circle cx="100" cy="130" r="60" fill="none" stroke="#EF4444" stroke-width="1" opacity="0.6"/>
-                            
-                            <!-- 移动方向 -->
-                            <line x1="105" y1="130" x2="125" y2="130" stroke="#000000" stroke-width="1"/>
-                            <polygon points="125,130 120,127 120,133" fill="#000000"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">多普勒效应</h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">研究波源或观察者运动时波的频率变化，模拟声波的多普勒效应现象。</p>
-                        <a href="../simulations/waves/doppler.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 6. 简谐运动辅助圆 (Ready) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="ready" style="transition-delay:0.12s;">
+                <div class="art-stage bg-gradient-to-br from-[#E9F3F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="status.ready">可交互</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="72" cy="65" r="32" fill="none" stroke="#171513" stroke-opacity="0.3" stroke-width="1.4"/>
+                        <line x1="72" y1="65" x2="94" y2="42" stroke="#C86D2D" stroke-width="1.8"/>
+                        <circle cx="94" cy="42" r="4.5" fill="#C86D2D"/>
+                        <line x1="94" y1="42" x2="132" y2="42" stroke="#3AA89A" stroke-width="1.2" stroke-dasharray="3 3"/>
+                        <path d="M132 65 Q150 34 168 65 T204 65" fill="none" stroke="#3AA89A" stroke-width="2"/>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m6.title">简谐运动辅助圆</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m6.desc">用匀速圆周运动的投影完美揭示简谐振动的相位、角频率与正弦规律。</p>
+                    <a href="../simulations/waves/harmonic.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm"><span data-i18n="action.launch">进入实验</span><i class="fas fa-arrow-right text-[11px]"></i></a>
+                </div>
+            </article>
 
-                <!-- 单摆实验 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="oscillation" data-difficulty="basic">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 支架 -->
-                            <rect x="70" y="30" width="60" height="5" rx="2" fill="#6B7280"/>
-                            <line x1="100" y1="35" x2="100" y2="45" stroke="#6B7280" stroke-width="1"/>
-                            
-                            <!-- 摆绳 -->
-                            <line x1="100" y1="45" x2="130" y2="120" stroke="#6B7280" stroke-width="1"/>
-                            
-                            <!-- 摆球 -->
-                            <circle cx="130" cy="120" r="15" fill="#3B82F6"/>
-                            
-                            <!-- 摆动轨迹 -->
-                            <path d="M 70,120 Q 100,175 130,120 Q 160,65 190,120" stroke="#6B7280" stroke-width="1" fill="none" stroke-dasharray="2,1"/>
-                            
-                            <!-- 角度标记 -->
-                            <path d="M 100,45 Q 110,60 120,75" stroke="#EF4444" stroke-width="1" fill="none"/>
-                            <text x="115" y="70" font-size="10" fill="#EF4444">θ</text>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">单摆实验<span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded">基础</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">探索单摆周期与摆长、摆角的关系，验证单摆运动规律。</p>
-                        <a href="#" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 7. 单摆实验 (WIP) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip">
+                <div class="art-stage bg-gradient-to-br from-[#E9F3F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="70" y1="22" x2="150" y2="22" stroke="#171513" stroke-width="1.8"/>
+                        <g class="pendulum-arm">
+                            <line x1="110" y1="22" x2="110" y2="96" stroke="#171513" stroke-width="1.5"/>
+                            <circle cx="110" cy="96" r="10" fill="#3AA89A"/>
+                        </g>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m7.title">单摆实验</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m7.desc">探究单摆周期与摆长、重力加速度的关系，验证单摆等时性规律。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
 
-                <!-- 简谐运动辅助圆 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="oscillation" data-difficulty="intermediate">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 辅助圆 -->
-                            <circle cx="100" cy="100" r="40" fill="none" stroke="#6B7280" stroke-width="1.5" stroke-dasharray="3,2"/>
-                            
-                            <!-- 旋转半径 -->
-                            <line x1="100" y1="100" x2="140" y2="100" stroke="#F59E0B" stroke-width="2"/>
-                            <circle cx="140" cy="100" r="5" fill="#F59E0B"/>
-                            
-                            <!-- 简谐运动投影 -->
-                            <line x1="140" y1="100" x2="140" y2="150" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4,2"/>
-                            <circle cx="140" cy="150" r="5" fill="#3B82F6"/>
-                            
-                            <!-- 简谐运动轨迹 -->
-                            <line x1="40" y1="150" x2="160" y2="150" stroke="#6B7280" stroke-width="1"/>
-                            <path d="M 40,150 Q 60,125 80,150 Q 100,175 120,150 Q 140,125 160,150" stroke="#3B82F6" stroke-width="2" fill="none"/>
-                            
-                            <!-- 角速度标记 -->
-                            <path d="M 100,100 Q 110,90 120,100" stroke="#EF4444" stroke-width="1.5" fill="none"/>
-                            <text x="112" y="90" font-size="10" fill="#EF4444">ω</text>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">简谐运动辅助圆</h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">通过辅助圆可视化简谐运动，展示圆周运动与简谐运动的关系。</p>
-                        <a href="../simulations/waves/harmonic.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 8. 共振现象 (WIP) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip" style="transition-delay:0.06s;">
+                <div class="art-stage bg-gradient-to-br from-[#E9F3F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#F5E4E8] text-[#A8405A] text-[11px] font-semibold" data-i18n="level.advanced">高级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="30" y1="100" x2="190" y2="100" stroke="#171513" stroke-opacity="0.25" stroke-width="1.2"/>
+                        <path d="M34 96 Q84 94 100 62 T110 26 T120 62 Q136 94 186 96" fill="none" stroke="#C86D2D" stroke-width="2.2"/>
+                        <circle cx="110" cy="26" r="4" fill="#171513" class="pulse-node"/>
+                    </svg>
                 </div>
-
-                <!-- 共振现象 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="resonance" data-difficulty="advanced">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 底部支撑 -->
-                            <rect x="30" y="150" width="140" height="10" rx="2" fill="#64748B"/>
-                            
-                            <!-- 悬挂系统 -->
-                            <line x1="50" y1="60" x2="50" y2="150" stroke="#6B7280" stroke-width="1" stroke-dasharray="3,2"/>
-                            <line x1="100" y1="60" x2="100" y2="150" stroke="#6B7280" stroke-width="1" stroke-dasharray="3,2"/>
-                            <line x1="150" y1="60" x2="150" y2="150" stroke="#6B7280" stroke-width="1" stroke-dasharray="3,2"/>
-                            
-                            <!-- 质量-弹簧系统 -->
-                            <path d="M 50,60 L 50,70 L 45,75 L 55,80 L 45,85 L 55,90 L 45,95 L 55,100 L 50,105" stroke="#6B7280" stroke-width="1.5" fill="none"/>
-                            <rect x="45" y="105" width="10" height="15" fill="#3B82F6"/>
-                            
-                            <path d="M 100,60 L 100,65 L 95,70 L 105,75 L 95,80 L 105,85 L 95,90 L 105,95 L 95,100 L 105,105 L 95,110 L 105,115 L 100,120" stroke="#6B7280" stroke-width="1.5" fill="none"/>
-                            <rect x="95" y="120" width="10" height="15" fill="#EF4444"/>
-                            
-                            <path d="M 150,60 L 150,65 L 145,70 L 155,75 L 145,80 L 155,85 L 145,90 L 155,95 L 145,100 L 155,105 L 145,110 L 155,115 L 145,120 L 155,125 L 150,130" stroke="#6B7280" stroke-width="1.5" fill="none"/>
-                            <rect x="145" y="130" width="10" height="15" fill="#10B981"/>
-                            
-                            <!-- 共振指示 -->
-                            <path d="M 100,140 Q 110,130 120,140" stroke="#EF4444" stroke-width="1.5" fill="none"/>
-                            <path d="M 100,140 Q 90,150 80,140" stroke="#EF4444" stroke-width="1.5" fill="none"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">共振现象 <span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-purple-100 text-purple-800 px-2 py-1 rounded">高级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">研究外力频率接近系统固有频率时的共振现象，探索振幅随频率变化的规律。</p>
-                        <a href="#" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m8.title">共振现象</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m8.desc">研究受迫振动频率逼近系统固有频率时振幅急剧攀升的共振曲线。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
                 </div>
-            </div>
-        </section>
+            </article>
+        </div>
     </main>
 
-    <!-- 页脚 -->
-    <footer class="bg-gray-50 border-t border-gray-200 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="md:flex md:justify-between">
-                <div class="mb-8 md:mb-0">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">高中物理可视化教学平台</h3>
-                    <p class="text-gray-600">让抽象的物理概念变得直观易懂</p>
+    <footer class="bg-[#F2ECE3]/80 border-t border-obsidian/10 pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-obsidian/10">
+                <div class="md:col-span-5">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-3" data-i18n="footer.brand">高中物理可视化教学平台</h3>
+                    <p class="text-sm text-stone max-w-sm leading-relaxed mb-5" data-i18n="footer.tagline">让抽象的物理规律在优雅的视觉交互中自然显现。</p>
+                    <div class="flex flex-wrap items-center gap-5">
+                        <button id="replay-intro-btn" type="button" class="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-amberburn hover:text-obsidian transition-colors">
+                            <i class="fas fa-water"></i>
+                            <span data-i18n="footer.replay">重播入场动效</span>
+                        </button>
+                        <a href="../index.html" class="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-stone hover:text-obsidian transition-colors">
+                            <i class="fas fa-arrow-left"></i>
+                            <span data-i18n="action.backHome">返回主展厅</span>
+                        </a>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 gap-8 md:grid-cols-3">
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-800 mb-4">资源链接</h4>
-                        <ul class="space-y-2 text-sm text-gray-600">
-                            <li><a href="#" class="hover:text-indigo-600">教学指南</a></li>
-                            <li><a href="#" class="hover:text-indigo-600">常见问题</a></li>
-                            <li><a href="#" class="hover:text-indigo-600">更新日志</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-800 mb-4">相关资源</h4>
-                        <ul class="space-y-2 text-sm text-gray-600">
-                            <li><a href="#" class="hover:text-indigo-600">物理教学资料</a></li>
-                            <li><a href="#" class="hover:text-indigo-600">实验指导</a></li>
-                            <li><a href="#" class="hover:text-indigo-600">学习社区</a></li>
-                        </ul>
-                    </div>
+                <div class="md:col-span-3">
+                    <h4 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="footer.col1">六大领域</h4>
+                    <ul class="space-y-2 text-sm text-stone">
+                        <li><a href="mechanics.html" class="hover:text-obsidian" data-i18n="nav.mechanics">力学</a></li>
+                        <li><a href="electromagnetism.html" class="hover:text-obsidian" data-i18n="nav.em">电磁学</a></li>
+                        <li><a href="waves.html" class="hover:text-obsidian" data-i18n="nav.waves">振动与波动</a></li>
+                        <li><a href="optics-modern.html" class="hover:text-obsidian" data-i18n="nav.optics">光学</a></li>
+                        <li><a href="atomic-modern.html" class="hover:text-obsidian" data-i18n="nav.atomic">原子物理与近代物理</a></li>
+                        <li><a href="interdisciplinary.html" class="hover:text-obsidian" data-i18n="nav.inter">交叉领域与实验技能</a></li>
+                    </ul>
+                </div>
+                <div class="md:col-span-4">
+                    <h4 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="footer.col2">探索与支持</h4>
+                    <ul class="space-y-2.5 text-sm text-stone">
+                        <li><a href="../index.html#about" class="hover:text-obsidian" data-i18n="footer.materials">物理教学资料</a></li>
+                        <li><a href="../index.html#simulations" class="hover:text-obsidian" data-i18n="footer.labGuide">实验指导</a></li>
+                        <li><a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" class="hover:text-obsidian" data-i18n="footer.community">学习社区</a></li>
+                    </ul>
                 </div>
             </div>
-            <div class="mt-8 pt-8 border-t border-gray-200 md:flex md:items-center md:justify-between">
-                <p class="text-sm text-gray-500">&copy; 2025 物理可视化教学平台. 保留所有权利.</p>
-                <div class="flex space-x-6 mt-4 md:mt-0">
-                    <a href="https://github.com/Lisa94destiny" target="_blank" class="text-gray-400 hover:text-indigo-600">
-                        <i class="fab fa-github"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-indigo-600">
-                        <i class="fab fa-weixin"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-indigo-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 inline-block">
-                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                            <path d="M17 7L7 17M7 7l10 10" />
-                        </svg>
-                    </a>
-                    <a href="https://x.com/AIstardustX" target="_blank" class="text-gray-400 hover:text-indigo-600">
-                        <i class="fab fa-twitter"></i>
-                    </a>
+            <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-muted font-mono" data-i18n="footer.copyright">&copy; 2025–2026 ATELIER PHYSICS · ALL RIGHTS RESERVED.</p>
+                <div class="flex items-center gap-3">
+                    <a href="https://github.com/Lisa94destiny" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-github text-sm"></i></a>
+                    <a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-weixin text-sm"></i></a>
+                    <a href="https://x.com/AIstardustX" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-twitter text-sm"></i></a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- JavaScript -->
+    <div id="luminous-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-obsidian text-alabaster text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4"></div>
+
     <script>
-        // 下拉菜单切换
-        const categoryDropdown = document.getElementById('category-dropdown');
-        const categoryMenu = document.getElementById('category-menu');
-        
-        categoryDropdown.addEventListener('click', (e) => {
-            e.preventDefault();
-            categoryMenu.classList.toggle('hidden');
-        });
-        
-        // 点击页面其他地方关闭下拉菜单
-        document.addEventListener('click', (e) => {
-            if (!categoryDropdown.contains(e.target) && !categoryMenu.contains(e.target)) {
-                categoryMenu.classList.add('hidden');
+        const PAGE_DICT = {
+            zh: {
+                'page.title': '振动与波动 · Atelier Physics',
+                'curtain.title': '振动与波动展厅',
+                'curtain.sub': '03 · WAVES & OSCILLATIONS · HARMONIC RIPPLES',
+                'hero.title': '振动与波动 · ',
+                'hero.accent': '韵律与叠加的诗意',
+                'hero.desc': '从一粒石子激起的水波涟漪到多普勒频移与简谐辅助圆，用视觉感知波在时空中的优雅传播。',
+                'filter.all': '全部实验 (8)',
+                'filter.ready': '可立即体验 (6)',
+                'filter.wip': '筹备中 (2)',
+                'm1.title': '横波理解',
+                'm1.desc': '同步对比波形图与质点振动图像，深入理解质点上下振动与波向前传播的关系。',
+                'm2.title': '弹簧振子',
+                'm2.desc': '研究弹簧振子的简谐运动规律，观察回复力、劲度系数、质量与振幅的关系。',
+                'm3.title': '波的二维干涉',
+                'm3.desc': '观察两个相干波源在二维水面形成的稳定加强/减弱干涉图样。',
+                'm4.title': '波的叠加',
+                'm4.desc': '研究波的独立传播与叠加原理，观察驻波、拍频与复合波形演化。',
+                'm5.title': '多普勒效应',
+                'm5.desc': '模拟波源高速运动时的波前压缩与拉伸，直观体验声波频移与音爆现象。',
+                'm6.title': '简谐运动辅助圆',
+                'm6.desc': '用匀速圆周运动的投影完美揭示简谐振动的相位、角频率与正弦规律。',
+                'm7.title': '单摆实验',
+                'm7.desc': '探究单摆周期与摆长、重力加速度的关系，验证单摆等时性规律。',
+                'm8.title': '共振现象',
+                'm8.desc': '研究受迫振动频率逼近系统固有频率时振幅急剧攀升的共振曲线。'
+            },
+            en: {
+                'page.title': 'Waves & Oscillations · Atelier Physics',
+                'curtain.title': 'Waves & Oscillations',
+                'curtain.sub': '03 · WAVES & OSCILLATIONS · HARMONIC RIPPLES',
+                'hero.title': 'Waves & Oscillations · ',
+                'hero.accent': 'Poetry of Rhythm',
+                'hero.desc': 'From ripples on a quiet lake to Doppler shifts and harmonic reference circles, experience waves propagating in spacetime.',
+                'filter.all': 'All Labs (8)',
+                'filter.ready': 'Interactive (6)',
+                'filter.wip': 'Coming Soon (2)',
+                'm1.title': 'Transverse Waves',
+                'm1.desc': 'Compare wave profiles with particle oscillations to see how phase propagates.',
+                'm2.title': 'Spring Oscillator',
+                'm2.desc': 'Explore simple harmonic motion, restoring force, spring constant, and amplitude.',
+                'm3.title': '2D Wave Interference',
+                'm3.desc': 'Watch constructive and destructive interference patterns from coherent sources.',
+                'm4.title': 'Wave Superposition',
+                'm4.desc': 'Combine waves of matching or distinct frequencies to form standing waves and beats.',
+                'm5.title': 'Doppler Effect',
+                'm5.desc': 'Observe wavefront compression and frequency shift as sources move through a medium.',
+                'm6.title': 'SHM Reference Circle',
+                'm6.desc': 'Visualize harmonic oscillation directly as the projection of uniform circular motion.',
+                'm7.title': 'Simple Pendulum',
+                'm7.desc': 'Examine how pendulum period depends on string length and gravitational acceleration.',
+                'm8.title': 'Resonance Curve',
+                'm8.desc': 'Investigate amplitude spikes when driving frequency approaches natural resonance.'
             }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            AtelierCore.initDomainCurtain('waves');
+            AtelierCore.initDomainHeroCanvas('waves');
+            AtelierCore.initMotionSuite();
+            AtelierCore.initI18N(PAGE_DICT);
         });
-        
-        // 搜索和过滤功能
-        const searchInput = document.getElementById('search-input');
-        const difficultyFilter = document.getElementById('filter-difficulty');
-        const categoryFilter = document.getElementById('filter-category');
-        const moduleCards = document.querySelectorAll('.card');
-        
-        function filterModules() {
-            const searchTerm = searchInput.value.toLowerCase();
-            const difficultyValue = difficultyFilter.value;
-            const categoryValue = categoryFilter.value;
-            
-            moduleCards.forEach(card => {
-                const title = card.querySelector('h3').textContent.toLowerCase();
-                const description = card.querySelector('p').textContent.toLowerCase();
-                const difficulty = card.dataset.difficulty;
-                const category = card.dataset.category;
-                
-                const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm);
-                const matchesDifficulty = difficultyValue === 'all' || difficulty === difficultyValue;
-                const matchesCategory = categoryValue === 'all' || category === categoryValue;
-                
-                if (matchesSearch && matchesDifficulty && matchesCategory) {
-                    card.style.display = 'block';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        }
-        
-        searchInput.addEventListener('input', filterModules);
-        difficultyFilter.addEventListener('change', filterModules);
-        categoryFilter.addEventListener('change', filterModules);
     </script>
 </body>
-</html> 
+</html>

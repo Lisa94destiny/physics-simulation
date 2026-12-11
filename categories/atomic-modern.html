@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>原子物理与近代物理 · Atelier Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', '"Noto Serif SC"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        alabaster: '#FAF7F2', parchment: '#F2ECE3', obsidian: '#171513',
+                        stone: '#5B554E', muted: '#8F877E', amberburn: '#C86D2D',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/atelier-theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="search.js" defer></script>
+    <script src="../assets/js/atelier-core.js" defer></script>
+</head>
+<body class="selection:bg-[#F3D8BE] selection:text-obsidian">
+    <div class="grain-overlay"></div>
+    <div id="scroll-progress"></div>
+    <div id="cursor-glow"></div>
+
+    <!-- Bespoke Atomic & Modern Opening Curtain: Hydrogen Nucleus & Living 3D Electron Cloud -->
+    <div id="intro-curtain" role="dialog" aria-label="Atomic and Modern Physics intro" title="点击跳过 / Click to enter">
+        <canvas id="curtain-canvas"></canvas>
+        <div class="curtain-label-box mt-48 sm:mt-56">
+            <p class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian tracking-wide" data-i18n="curtain.title">原子物理与近代物理</p>
+            <p class="font-mono text-[11px] uppercase tracking-[0.26em] text-muted mt-2" data-i18n="curtain.sub">05 · ATOMIC &amp; MODERN · HYDROGEN CLOUD &amp; RELATIVITY</p>
+        </div>
+    </div>
+
+    <nav id="main-nav" class="luminous-nav sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="flex justify-between items-center h-[72px]">
+                <a href="../index.html" class="flex items-center gap-3.5 group">
+                    <div class="w-10 h-10 rounded-full border border-obsidian/15 bg-white/80 flex items-center justify-center shadow-sm group-hover:border-amberburn/50 transition-colors">
+                        <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="18" cy="18" r="14" stroke="#171513" stroke-opacity="0.16" stroke-width="1.1"/>
+                            <polygon points="18,7.5 26.5,24 9.5,24" stroke="#171513" stroke-width="1.5" stroke-linejoin="round" fill="rgba(200,109,45,0.08)"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-xl font-bold tracking-tight text-obsidian leading-none" data-i18n="brand.title">物理可视化教学</span>
+                        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted mt-1 leading-none" data-i18n="brand.subtitle">ATELIER PHYSICS</span>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex items-center gap-7">
+                    <a href="../index.html" class="nav-link" data-i18n="nav.home">返回首页</a>
+                    <div class="relative">
+                        <button id="category-dropdown" type="button" class="nav-link inline-flex items-center gap-1.5">
+                            <span data-i18n="nav.domains">六大领域</span>
+                            <i class="fas fa-chevron-down text-[10px] opacity-60"></i>
+                        </button>
+                        <div id="category-menu" class="domain-dropdown hidden absolute left-0 mt-3 w-64 p-2 z-50">
+                            <a href="mechanics.html" class="domain-dropdown-item"><span data-i18n="nav.mechanics">力学</span><span class="font-mono text-[10px] text-muted">01</span></a>
+                            <a href="electromagnetism.html" class="domain-dropdown-item"><span data-i18n="nav.em">电磁学</span><span class="font-mono text-[10px] text-muted">02</span></a>
+                            <a href="waves.html" class="domain-dropdown-item"><span data-i18n="nav.waves">振动与波动</span><span class="font-mono text-[10px] text-muted">03</span></a>
+                            <a href="optics-modern.html" class="domain-dropdown-item"><span data-i18n="nav.optics">光学</span><span class="font-mono text-[10px] text-muted">04</span></a>
+                            <a href="atomic-modern.html" class="domain-dropdown-item is-current"><span data-i18n="nav.atomic">原子物理与近代物理</span><span class="font-mono text-[10px] text-amberburn">05</span></a>
+                            <a href="interdisciplinary.html" class="domain-dropdown-item"><span data-i18n="nav.inter">交叉领域与实验技能</span><span class="font-mono text-[10px] text-muted">06</span></a>
+                        </div>
+                    </div>
+                    <a href="#modules" class="nav-link" data-i18n="nav.modules">实验模块</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center space-x-4">
+                        <button id="lang-toggle-btn" type="button" class="lang-toggle" aria-label="Switch Language">
+                            <span class="lang-option active" data-lang="zh">中</span>
+                            <span class="lang-option" data-lang="en">EN</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button id="lang-toggle-mobile" type="button" class="lang-toggle" aria-label="Switch Language">
+                            <span class="lang-option active" data-lang="zh">中</span>
+                            <span class="lang-option" data-lang="en">EN</span>
+                        </button>
+                        <button id="mobile-menu-button" type="button" class="w-9 h-9 rounded-full bg-white/80 border border-obsidian/10 flex items-center justify-center text-stone">
+                            <i class="fas fa-bars text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-alabaster/95 backdrop-blur-xl border-b border-obsidian/10">
+            <div class="px-2 pt-2 pb-3 space-y-1 px-5">
+                <a href="../index.html" class="block px-3 py-2 rounded-xl text-sm font-semibold text-obsidian" data-i18n="nav.home">返回首页</a>
+                <a href="mechanics.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.mechanics">力学</a>
+                <a href="electromagnetism.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.em">电磁学</a>
+                <a href="waves.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.waves">振动与波动</a>
+                <a href="optics-modern.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.optics">光学</a>
+                <a href="atomic-modern.html" class="block px-3 py-2 rounded-xl text-sm font-semibold text-amberburn" data-i18n="nav.atomic">原子物理与近代物理</a>
+                <a href="interdisciplinary.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.inter">交叉领域与实验技能</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative overflow-hidden border-b border-obsidian/[0.06]">
+        <canvas id="domain-hero-canvas" class="absolute inset-0 w-full h-full pointer-events-auto cursor-crosshair"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/92 via-[#FAF7F2]/70 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 relative z-10 pointer-events-none">
+            <div class="max-w-2xl pointer-events-auto">
+                <div class="hero-stagger hero-d1 flex items-center gap-2 text-xs font-mono text-muted mb-5">
+                    <a href="../index.html" class="hover:text-obsidian transition-colors" data-i18n="nav.home">返回首页</a>
+                    <span>/</span>
+                    <span class="text-amberburn" data-i18n="nav.atomic">原子物理与近代物理</span>
+                </div>
+                <h1 class="hero-stagger hero-d2 font-serif text-4xl sm:text-6xl font-semibold text-obsidian tracking-tight leading-[1.12] mb-5">
+                    <span data-i18n="hero.title">原子与近代 · </span><span class="italic serif-shimmer" data-i18n="hero.accent">量子云与时空边界</span>
+                </h1>
+                <p class="hero-stagger hero-d3 text-base sm:text-lg text-stone leading-relaxed mb-8" data-i18n="hero.desc">
+                    步入氢原子概率云、光电效应、原子光谱与爱因斯坦狭义相对论，探索超越经典直觉的现代物理画卷。
+                </p>
+
+                <div class="hero-stagger hero-d4 flex flex-wrap items-center gap-3">
+                    <button type="button" class="filter-pill active" data-filter="all" data-i18n="filter.all">全部实验 (6)</button>
+                    <button type="button" class="filter-pill" data-filter="ready" data-i18n="filter.ready">可立即体验 (1)</button>
+                    <button type="button" class="filter-pill" data-filter="wip" data-i18n="filter.wip">筹备中 (5)</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="modules" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- 1. 狭义相对论 (Ready) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="ready">
+                <div class="art-stage bg-gradient-to-br from-[#EFEAF5] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="status.ready">可交互</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#F5E4E8] text-[#A8405A] text-[11px] font-semibold" data-i18n="level.advanced">高级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="110" y1="18" x2="110" y2="112" stroke="#171513" stroke-opacity="0.3" stroke-width="1.3"/>
+                        <line x1="36" y1="65" x2="184" y2="65" stroke="#171513" stroke-opacity="0.3" stroke-width="1.3"/>
+                        <polygon points="110,65 62,22 158,22" fill="#E6B450" fill-opacity="0.16"/>
+                        <polygon points="110,65 62,108 158,108" fill="#4B7DD1" fill-opacity="0.14"/>
+                        <line x1="62" y1="22" x2="158" y2="108" stroke="#C86D2D" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <line x1="158" y1="22" x2="62" y2="108" stroke="#C86D2D" stroke-width="1.5" stroke-dasharray="4 3"/>
+                        <circle cx="110" cy="65" r="4" fill="#171513"/>
+                    </svg>
+                </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m1.title">狭义相对论</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m1.desc">借助闵可夫斯基时空图与高速列车情境，直观体验时间膨胀与长度收缩。</p>
+                    <a href="../simulations/optics-modern/relativity/relativity.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm"><span data-i18n="action.launch">进入实验</span><i class="fas fa-arrow-right text-[11px]"></i></a>
+                </div>
+            </article>
+
+            <!-- 2. 氢原子电子云与能级跃迁 (WIP) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip" style="transition-delay:0.06s;">
+                <div class="art-stage bg-gradient-to-br from-[#EFEAF5] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="110" cy="65" r="42" fill="none" stroke="#4B7DD1" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="3 4"/>
+                        <circle cx="110" cy="65" r="24" fill="none" stroke="#8B6CD9" stroke-opacity="0.45" stroke-width="1.2"/>
+                        <circle cx="110" cy="65" r="5" fill="#C86D2D" class="pulse-node"/>
+                        <g fill="#4B7DD1" opacity="0.65">
+                            <circle cx="88" cy="48" r="1.5"/><circle cx="132" cy="82" r="1.6"/>
+                            <circle cx="128" cy="46" r="1.4"/><circle cx="90" cy="84" r="1.5"/>
+                            <circle cx="144" cy="62" r="1.5"/><circle cx="76" cy="66" r="1.4"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m2.title">氢原子电子云与能级</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m2.desc">可视化氢原子 1s、2p 电子概率云分布，观察电子能级跃迁辐射光子的过程。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
+
+            <!-- 3. 光电效应 (WIP) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip" style="transition-delay:0.12s;">
+                <div class="art-stage bg-gradient-to-br from-[#F3ECF6] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="44" y="88" width="132" height="14" rx="4" fill="#171513" fill-opacity="0.8"/>
+                        <path d="M44 30 Q62 40 78 56 T104 86" fill="none" stroke="#8B6CD9" stroke-width="2" stroke-dasharray="4 3"/>
+                        <path d="M110 86 L154 40" fill="none" stroke="#C86D2D" stroke-width="1.6"/>
+                        <circle cx="154" cy="40" r="4.5" fill="#C86D2D" class="pulse-node"/>
+                    </svg>
+                </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m3.title">光电效应</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m3.desc">改变入射光频率与光强，测定截止频率与遏止电压，验证爱因斯坦光电方程。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
+
+            <!-- 4. 原子光谱 (WIP) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip">
+                <div class="art-stage bg-gradient-to-br from-[#EFEAF5] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="34" y="42" width="152" height="46" rx="8" fill="#171513"/>
+                        <line x1="62" y1="46" x2="62" y2="84" stroke="#E85D5D" stroke-width="2.5"/>
+                        <line x1="108" y1="46" x2="108" y2="84" stroke="#3AA89A" stroke-width="2.5"/>
+                        <line x1="138" y1="46" x2="138" y2="84" stroke="#4B7DD1" stroke-width="2.5"/>
+                        <line x1="158" y1="46" x2="158" y2="84" stroke="#8B6CD9" stroke-width="2.5"/>
+                    </svg>
+                </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m4.title">原子光谱</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m4.desc">探索氢原子巴尔末系线状光谱，解码元素独一无二的光学指纹。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
+
+            <!-- 5. 量子力学基础与波函数 (WIP) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip" style="transition-delay:0.06s;">
+                <div class="art-stage bg-gradient-to-br from-[#EFEAF5] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#F5E4E8] text-[#A8405A] text-[11px] font-semibold" data-i18n="level.advanced">高级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="26" y1="88" x2="194" y2="88" stroke="#171513" stroke-opacity="0.25" stroke-width="1"/>
+                        <path d="M34 88 Q68 88 84 44 T110 24 T136 44 Q152 88 186 88" fill="#8B6CD9" fill-opacity="0.14" stroke="#8B6CD9" stroke-width="2"/>
+                        <path d="M44 88 Q90 36 110 66 T176 88" fill="none" stroke="#C86D2D" stroke-width="1.6" stroke-dasharray="3 3"/>
+                    </svg>
+                </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m5.title">波函数与不确定性原理</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m5.desc">交互调整波包宽度，直观观察德布罗意物质波与位置-动量不确定度关系。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
+
+            <!-- 6. α粒子散射与原子核结构 (WIP) -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip" style="transition-delay:0.12s;">
+                <div class="art-stage bg-gradient-to-br from-[#F3ECE6] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="130" cy="65" r="7" fill="#C86D2D"/>
+                        <path d="M24 44 L196 36" fill="none" stroke="#4B7DD1" stroke-width="1.4"/>
+                        <path d="M24 58 Q112 60 144 30" fill="none" stroke="#C86D2D" stroke-width="1.6"/>
+                        <path d="M24 72 Q112 70 144 100" fill="none" stroke="#C86D2D" stroke-width="1.6"/>
+                        <path d="M24 65 Q100 65 86 52" fill="none" stroke="#8B6CD9" stroke-width="1.6"/>
+                    </svg>
+                </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m6.title">α 粒子散射实验</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m6.desc">重现卢瑟福金箔散射实验，从粒子大角度偏转揭示原子核式结构。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="bg-[#F2ECE3]/80 border-t border-obsidian/10 pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-obsidian/10">
+                <div class="md:col-span-5">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-3" data-i18n="footer.brand">高中物理可视化教学平台</h3>
+                    <p class="text-sm text-stone max-w-sm leading-relaxed mb-5" data-i18n="footer.tagline">让抽象的物理规律在优雅的视觉交互中自然显现。</p>
+                    <div class="flex flex-wrap items-center gap-5">
+                        <button id="replay-intro-btn" type="button" class="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-amberburn hover:text-obsidian transition-colors">
+                            <i class="fas fa-atom"></i>
+                            <span data-i18n="footer.replay">重播入场动效</span>
+                        </button>
+                        <a href="../index.html" class="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-stone hover:text-obsidian transition-colors">
+                            <i class="fas fa-arrow-left"></i>
+                            <span data-i18n="action.backHome">返回主展厅</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="md:col-span-3">
+                    <h4 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="footer.col1">六大领域</h4>
+                    <ul class="space-y-2 text-sm text-stone">
+                        <li><a href="mechanics.html" class="hover:text-obsidian" data-i18n="nav.mechanics">力学</a></li>
+                        <li><a href="electromagnetism.html" class="hover:text-obsidian" data-i18n="nav.em">电磁学</a></li>
+                        <li><a href="waves.html" class="hover:text-obsidian" data-i18n="nav.waves">振动与波动</a></li>
+                        <li><a href="optics-modern.html" class="hover:text-obsidian" data-i18n="nav.optics">光学</a></li>
+                        <li><a href="atomic-modern.html" class="hover:text-obsidian" data-i18n="nav.atomic">原子物理与近代物理</a></li>
+                        <li><a href="interdisciplinary.html" class="hover:text-obsidian" data-i18n="nav.inter">交叉领域与实验技能</a></li>
+                    </ul>
+                </div>
+                <div class="md:col-span-4">
+                    <h4 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="footer.col2">探索与支持</h4>
+                    <ul class="space-y-2.5 text-sm text-stone">
+                        <li><a href="../index.html#about" class="hover:text-obsidian" data-i18n="footer.materials">物理教学资料</a></li>
+                        <li><a href="../index.html#simulations" class="hover:text-obsidian" data-i18n="footer.labGuide">实验指导</a></li>
+                        <li><a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" class="hover:text-obsidian" data-i18n="footer.community">学习社区</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-muted font-mono" data-i18n="footer.copyright">&copy; 2025–2026 ATELIER PHYSICS · ALL RIGHTS RESERVED.</p>
+                <div class="flex items-center gap-3">
+                    <a href="https://github.com/Lisa94destiny" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-github text-sm"></i></a>
+                    <a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-weixin text-sm"></i></a>
+                    <a href="https://x.com/AIstardustX" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-twitter text-sm"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="luminous-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-obsidian text-alabaster text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4"></div>
+
+    <script>
+        const PAGE_DICT = {
+            zh: {
+                'page.title': '原子物理与近代物理 · Atelier Physics',
+                'curtain.title': '原子物理与近代物理',
+                'curtain.sub': '05 · ATOMIC & MODERN · HYDROGEN CLOUD & RELATIVITY',
+                'hero.title': '原子与近代 · ',
+                'hero.accent': '量子云与时空边界',
+                'hero.desc': '步入氢原子概率云、光电效应、原子光谱与爱因斯坦狭义相对论，探索超越经典直觉的现代物理画卷。',
+                'filter.all': '全部实验 (6)',
+                'filter.ready': '可立即体验 (1)',
+                'filter.wip': '筹备中 (5)',
+                'm1.title': '狭义相对论',
+                'm1.desc': '借助闵可夫斯基时空图与高速列车情境，直观体验时间膨胀与长度收缩。',
+                'm2.title': '氢原子电子云与能级',
+                'm2.desc': '可视化氢原子 1s、2p 电子概率云分布，观察电子能级跃迁辐射光子的过程。',
+                'm3.title': '光电效应',
+                'm3.desc': '改变入射光频率与光强，测定截止频率与遏止电压，验证爱因斯坦光电方程。',
+                'm4.title': '原子光谱',
+                'm4.desc': '探索氢原子巴尔末系线状光谱，解码元素独一无二的光学指纹。',
+                'm5.title': '波函数与不确定性原理',
+                'm5.desc': '交互调整波包宽度，直观观察德布罗意物质波与位置-动量不确定度关系。',
+                'm6.title': 'α 粒子散射实验',
+                'm6.desc': '重现卢瑟福金箔散射实验，从粒子大角度偏转揭示原子核式结构。'
+            },
+            en: {
+                'page.title': 'Atomic & Modern Physics · Atelier Physics',
+                'curtain.title': 'Atomic & Modern Physics',
+                'curtain.sub': '05 · ATOMIC & MODERN · HYDROGEN CLOUD & RELATIVITY',
+                'hero.title': 'Atomic & Modern · ',
+                'hero.accent': 'Quantum Clouds & Spacetime',
+                'hero.desc': 'Step into hydrogen electron probability clouds, the photoelectric effect, atomic spectra, and Einstein’s special relativity.',
+                'filter.all': 'All Labs (6)',
+                'filter.ready': 'Interactive (1)',
+                'filter.wip': 'Coming Soon (5)',
+                'm1.title': 'Special Relativity',
+                'm1.desc': 'Explore time dilation and length contraction through Minkowski spacetime diagrams.',
+                'm2.title': 'Hydrogen Electron Cloud',
+                'm2.desc': 'Visualize 1s and 2p orbital probability densities and photon emission on level jumps.',
+                'm3.title': 'Photoelectric Effect',
+                'm3.desc': 'Vary light frequency and intensity to measure stopping potential and threshold frequency.',
+                'm4.title': 'Atomic Emission Spectra',
+                'm4.desc': 'Inspect discrete spectral lines of the hydrogen Balmer series.',
+                'm5.title': 'Wavefunctions & Uncertainty',
+                'm5.desc': 'Adjust wave-packet spread to see matter waves and position-momentum uncertainty.',
+                'm6.title': 'Rutherford α-Scattering',
+                'm6.desc': 'Revisit the gold-foil experiment revealing the compact atomic nucleus.'
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            AtelierCore.initDomainCurtain('atomic');
+            AtelierCore.initDomainHeroCanvas('atomic');
+            AtelierCore.initMotionSuite();
+            AtelierCore.initI18N(PAGE_DICT);
+        });
+    </script>
+</body>
+</html>

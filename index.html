@@ -3,712 +3,1243 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>高中物理模拟教学可视化</title>
+    <title>高中物理可视化教学 | Atelier Physics</title>
+
+    <!-- Museum Editorial Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Math.js -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', '"Noto Serif SC"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        alabaster: '#FAF7F2',
+                        parchment: '#F2ECE3',
+                        obsidian: '#171513',
+                        stone: '#5B554E',
+                        muted: '#8F877E',
+                        amberburn: '#C86D2D',
+                        amberlight: '#E89B54',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Shared Atelier Physics Visual System -->
+    <link rel="stylesheet" href="assets/css/atelier-theme.css">
+
+    <!-- Core Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.12.0/math.min.js"></script>
-    <!-- p5.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
-    <!-- Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.162.0/three.min.js"></script>
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- 搜索组件 -->
+
+    <!-- Site Scripts -->
     <script src="categories/search.js" defer></script>
-    <!-- 音频播放器组件 -->
     <script src="assets/audio/js/audio-player.js" defer></script>
-    <!-- 自定义样式 -->
+    <script src="assets/js/atelier-core.js" defer></script>
+
     <style>
-        /* 自定义颜色变量 */
-        :root {
-            --primary: #5E6AD2;
-            --primary-light: #8D91E2;
-            --secondary: #10B981;
-            --accent: #F59E0B;
-            --dark: #111827;
-            --light: #F9FAFB;
-            --gray: #6B7280;
-            --light-gray: #E5E7EB;
+        /* Homepage Prism SVG Curtain Keyframes */
+        .curtain-beam {
+            stroke-dasharray: 240;
+            stroke-dashoffset: 240;
+            animation: drawBeam 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            color: var(--dark);
-            background-color: var(--light);
+        .curtain-prism {
+            opacity: 0;
+            transform-origin: center;
+            animation: prismPop 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
         }
-        
-        .card {
-            transition: all 0.3s ease;
+        .curtain-ray {
+            stroke-dasharray: 260;
+            stroke-dashoffset: 260;
+            animation: drawBeam 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards;
         }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        .curtain-wordmark {
+            opacity: 0;
+            transform: translateY(10px);
+            animation: wordmarkIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
         }
-        
-        .btn {
-            transition: transform 0.2s ease;
+        @keyframes drawBeam { to { stroke-dashoffset: 0; } }
+        @keyframes prismPop {
+            0% { opacity: 0; transform: scale(0.88); }
+            100% { opacity: 1; transform: scale(1); }
         }
-        
-        .btn:hover {
-            transform: scale(1.05);
-        }
-        
-        input:focus, select:focus, textarea:focus {
-            box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.3);
-            border-color: var(--primary);
-        }
+        @keyframes wordmarkIn { to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
-<body>
-    <!-- 导航栏 -->
-    <nav class="bg-white shadow-sm sticky top-0 z-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <span class="text-xl font-semibold text-gray-800">
-                        <i class="fas fa-atom mr-2 text-indigo-600"></i>
-                        物理可视化教学
-                    </span>
+<body class="selection:bg-[#F3D8BE] selection:text-obsidian">
+
+    <!-- Subtle grain & optical pointer glow & scroll progress hairline -->
+    <div class="grain-overlay"></div>
+    <div id="scroll-progress"></div>
+    <div id="cursor-glow"></div>
+
+    <!-- Cinematic Optical Prism Entrance Curtain -->
+    <div id="intro-curtain" role="dialog" aria-label="Opening animation" title="点击跳过 / Click to enter">
+        <div class="flex flex-col items-center justify-center px-6 text-center">
+            <svg viewBox="0 0 320 150" class="w-72 sm:w-80 h-auto mb-5" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="beamIn" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#C86D2D" stop-opacity="0"/>
+                        <stop offset="100%" stop-color="#D97A34" stop-opacity="0.95"/>
+                    </linearGradient>
+                </defs>
+                <line x1="14" y1="92" x2="136" y2="74" stroke="url(#beamIn)" stroke-width="2.4" stroke-linecap="round" class="curtain-beam"/>
+                <line x1="176" y1="68" x2="302" y2="42" stroke="#E8834A" stroke-width="2.2" stroke-linecap="round" class="curtain-ray" style="animation-delay:0.42s"/>
+                <line x1="178" y1="73" x2="304" y2="58" stroke="#E6B450" stroke-width="2.2" stroke-linecap="round" class="curtain-ray" style="animation-delay:0.46s"/>
+                <line x1="180" y1="78" x2="305" y2="76" stroke="#3AA89A" stroke-width="2.2" stroke-linecap="round" class="curtain-ray" style="animation-delay:0.50s"/>
+                <line x1="181" y1="83" x2="303" y2="94" stroke="#4B7DD1" stroke-width="2.2" stroke-linecap="round" class="curtain-ray" style="animation-delay:0.54s"/>
+                <line x1="182" y1="88" x2="299" y2="112" stroke="#8B6CD9" stroke-width="2.2" stroke-linecap="round" class="curtain-ray" style="animation-delay:0.58s"/>
+                <g class="curtain-prism">
+                    <polygon points="158,24 196,108 120,108" fill="rgba(255,255,255,0.75)" stroke="#171513" stroke-width="1.6" stroke-linejoin="round"/>
+                    <line x1="158" y1="24" x2="158" y2="108" stroke="rgba(23,21,19,0.12)" stroke-width="1"/>
+                </g>
+            </svg>
+            <div class="curtain-wordmark">
+                <p class="font-serif text-2xl sm:text-3xl font-semibold tracking-wide text-obsidian" data-i18n="curtain.title">物理可视化艺廊</p>
+                <p class="font-mono text-[11px] uppercase tracking-[0.26em] text-muted mt-1.5" data-i18n="curtain.sub">ATELIER PHYSICS · LIGHT &amp; MOTION</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Frosted Glass Navigation -->
+    <nav id="main-nav" class="luminous-nav sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="flex justify-between items-center h-[72px]">
+                <a href="#intro" class="flex items-center gap-3.5 group">
+                    <div class="w-10 h-10 rounded-full border border-obsidian/15 bg-white/80 flex items-center justify-center shadow-sm group-hover:border-amberburn/50 transition-colors duration-300">
+                        <svg viewBox="0 0 36 36" class="w-6 h-6 transition-transform duration-500 group-hover:rotate-12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="18" cy="18" r="14" stroke="#171513" stroke-opacity="0.16" stroke-width="1.1"/>
+                            <polygon points="18,7.5 26.5,24 9.5,24" stroke="#171513" stroke-width="1.5" stroke-linejoin="round" fill="rgba(200,109,45,0.08)"/>
+                            <line x1="6" y1="18.5" x2="13.5" y2="17" stroke="#C86D2D" stroke-width="1.4" stroke-linecap="round"/>
+                            <line x1="22.5" y1="17" x2="30" y2="14.5" stroke="#3AA89A" stroke-width="1.4" stroke-linecap="round"/>
+                            <line x1="23" y1="19" x2="30" y2="20" stroke="#4B7DD1" stroke-width="1.4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-xl font-bold tracking-tight text-obsidian leading-none" data-i18n="brand.title">物理可视化教学</span>
+                        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted mt-1 leading-none" data-i18n="brand.subtitle">ATELIER PHYSICS</span>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#intro" class="nav-link" data-i18n="nav.intro">简介</a>
+                    <a href="#categories" class="nav-link" data-i18n="nav.categories">六大领域</a>
+                    <a href="#featured-modules" class="nav-link" data-i18n="nav.simulations">热门模块</a>
+                    <a href="#about" class="nav-link" data-i18n="nav.about">关于项目</a>
                 </div>
-                <!-- 桌面导航 -->
-                <div class="hidden md:flex items-center space-x-4">
-                    <a href="#intro" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">简介</a>
-                    <a href="#categories" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">五大领域</a>
-                    <a href="#simulations" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">热门模块</a>
-                    <a href="#about" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">关于项目</a>
-                    <!-- 搜索图标将自动插入到这里 -->
-                </div>
-                <div class="flex items-center md:hidden">
-                    <button id="mobile-menu-button" class="p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-50 focus:outline-none">
-                        <i class="fas fa-bars"></i>
-                    </button>
+
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center space-x-4">
+                        <button id="lang-toggle-btn" type="button" class="lang-toggle" aria-label="Switch Language" title="中 / EN">
+                            <span class="lang-option active" data-lang="zh">中</span>
+                            <span class="lang-option" data-lang="en">EN</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button id="lang-toggle-mobile" type="button" class="lang-toggle" aria-label="Switch Language">
+                            <span class="lang-option active" data-lang="zh">中</span>
+                            <span class="lang-option" data-lang="en">EN</span>
+                        </button>
+                        <button id="mobile-menu-button" type="button" aria-label="Menu" class="w-9 h-9 rounded-full bg-white/80 border border-obsidian/10 flex items-center justify-center text-stone hover:text-obsidian transition-colors focus:outline-none">
+                            <i class="fas fa-bars text-sm"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-        
-        <!-- 移动端菜单 -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-sm">
-            <div class="px-2 pt-2 pb-3 space-y-1">
-                <a href="#intro" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">简介</a>
-                <a href="#categories" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">五大领域</a>
-                <a href="#simulations" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">热门模块</a>
-                <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50">关于项目</a>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-alabaster/95 backdrop-blur-xl border-b border-obsidian/10">
+            <div class="px-2 pt-2 pb-3 space-y-1 px-5">
+                <a href="#intro" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-obsidian hover:bg-obsidian/5" data-i18n="nav.intro">简介</a>
+                <a href="#categories" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-obsidian hover:bg-obsidian/5" data-i18n="nav.categories">六大领域</a>
+                <a href="#featured-modules" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-obsidian hover:bg-obsidian/5" data-i18n="nav.simulations">热门模块</a>
+                <a href="#about" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-obsidian hover:bg-obsidian/5" data-i18n="nav.about">关于项目</a>
             </div>
         </div>
     </nav>
 
-    <!-- 主要内容 -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- 介绍部分 -->
-        <section id="intro" class="mb-12">
-            <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl shadow-lg overflow-hidden">
-                <div class="md:flex">
-                    <div class="md:flex-1 p-8 md:p-12 text-white">
-                        <h1 class="text-3xl md:text-4xl font-bold mb-4">高中物理可视化教学平台</h1>
-                        <p class="text-lg md:text-xl mb-6 opacity-90">通过交互式动画模拟，深入理解物理概念和原理</p>
-                        <p class="mb-8 opacity-80">本平台提供多个经典物理现象的可视化模拟，帮助学生直观地理解抽象概念，培养物理直觉和科学思维。</p>
-                        <a href="#simulations" class="inline-block bg-white text-indigo-600 font-medium px-6 py-3 rounded-lg shadow-md hover:bg-gray-50 transition duration-300 btn">
-                            <i class="fas fa-play-circle mr-2"></i>开始探索
+    <!-- Full-Bleed Interactive Physics Hero Stage -->
+    <section id="intro" class="relative overflow-hidden border-b border-obsidian/[0.06]">
+        <canvas id="hero-canvas" class="absolute inset-0 w-full h-full pointer-events-auto cursor-crosshair"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/90 via-[#FAF7F2]/62 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-14 pb-10 sm:pt-20 sm:pb-12 relative z-10 pointer-events-none">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center min-h-[68vh]">
+                <div class="lg:col-span-8 pointer-events-auto">
+                    <div class="hero-stagger hero-d1 inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-obsidian/10 shadow-sm mb-7">
+                        <span class="w-2 h-2 rounded-full bg-amberburn shadow-[0_0_8px_rgba(200,109,45,0.75)]"></span>
+                        <span class="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-stone" data-i18n="hero.eyebrow">
+                            HIGH SCHOOL PHYSICS · INTERACTIVE VISUALIZATION
+                        </span>
+                    </div>
+
+                    <h1 class="hero-stagger hero-d2 font-serif text-5xl sm:text-6xl lg:text-[4.55rem] font-semibold text-obsidian leading-[1.1] tracking-tight mb-6">
+                        <span data-i18n="hero.line1">让自然规律，</span><br>
+                        <span class="italic serif-shimmer" data-i18n="hero.line2">在光影与运动中显形</span>
+                    </h1>
+
+                    <p class="hero-stagger hero-d3 text-base sm:text-lg text-stone leading-relaxed max-w-xl font-normal mb-9" data-i18n="hero.desc">
+                        将抽象的高中物理公式化为触手可及的实时视觉实验。拨动参数、观察场与波的律动，用优雅直观的方式建立真正的物理直觉。
+                    </p>
+
+                    <div class="hero-stagger hero-d4 flex flex-wrap items-center gap-4 mb-12">
+                        <a href="#simulations" class="magnetic-btn btn-obsidian group">
+                            <span data-i18n="hero.ctaStart">开始探索实验</span>
+                            <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i>
                         </a>
                     </div>
-                    <div class="md:flex-1 flex items-center justify-center p-8 md:p-12 bg-indigo-800 bg-opacity-30">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="rounded-lg shadow-lg max-h-80 w-full" style="background-color: rgba(255,255,255,0.1)">
-                            <!-- 物理科学图标 -->
-                            <g fill="#ffffff">
-                                <!-- 原子模型 -->
-                                <circle cx="100" cy="100" r="15" fill="#ffffff" opacity="0.9"/>
-                                <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6" transform="rotate(0,100,100)"/>
-                                <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6" transform="rotate(60,100,100)"/>
-                                <ellipse cx="100" cy="100" rx="80" ry="30" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6" transform="rotate(120,100,100)"/>
-                                
-                                <!-- 电子 -->
-                                <circle cx="180" cy="100" r="5" fill="#ffffff" opacity="0.8"/>
-                                <circle cx="40" cy="115" r="5" fill="#ffffff" opacity="0.8"/>
-                                <circle cx="100" cy="30" r="5" fill="#ffffff" opacity="0.8"/>
+
+                    <div class="hero-stagger hero-d5 flex flex-wrap items-center gap-7 sm:gap-10 pt-6 border-t border-obsidian/10 max-w-xl">
+                        <div>
+                            <div class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian leading-none">06</div>
+                            <div class="text-xs text-muted font-medium mt-1.5" data-i18n="hero.stat1">大核心学科领域</div>
+                        </div>
+                        <div class="h-7 w-px bg-obsidian/10 hidden sm:block"></div>
+                        <div>
+                            <div class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian leading-none">15+</div>
+                            <div class="text-xs text-muted font-medium mt-1.5" data-i18n="hero.stat2">交互式物理模拟</div>
+                        </div>
+                        <div class="h-7 w-px bg-obsidian/10 hidden sm:block"></div>
+                        <div>
+                            <div class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian leading-none">60<span class="text-base font-mono ml-0.5 text-amberburn">fps</span></div>
+                            <div class="text-xs text-muted font-medium mt-1.5" data-i18n="hero.stat3">实时动态演算响应</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Live Canvas Control Dock -->
+            <div class="hero-stagger hero-d5 mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 pointer-events-auto">
+                <div class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full bg-white/78 backdrop-blur-xl border border-obsidian/10 shadow-[0_8px_24px_-12px_rgba(23,21,19,0.14)] self-start">
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-muted px-2.5 hidden sm:inline" data-i18n="canvas.label">LIVE FIELD</span>
+                    <button type="button" class="mode-pill active" data-mode="waves" data-i18n="canvas.modeWaves">波动干涉</button>
+                    <button type="button" class="mode-pill" data-mode="gravity" data-i18n="canvas.modeGravity">引力轨道</button>
+                    <button type="button" class="mode-pill" data-mode="prism" data-i18n="canvas.modePrism">棱镜光场</button>
+                </div>
+
+                <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/65 backdrop-blur-md border border-obsidian/[0.08] self-start sm:self-auto">
+                    <span id="canvas-coords" class="font-mono text-[11px] text-amberburn tabular-nums">x: 0.00 · y: 0.00</span>
+                    <span class="w-1 h-1 rounded-full bg-obsidian/20"></span>
+                    <span class="text-xs text-stone font-medium" data-i18n="canvas.hint">移动光标扰动场 · 点击释放波纹</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Exhibition Galleries -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-28 space-y-28">
+
+        <!-- 01. Six Physics Domains -->
+        <section id="categories" class="scroll-mt-24">
+            <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-obsidian/10">
+                <div>
+                    <p class="font-mono text-xs tracking-[0.18em] uppercase text-amberburn mb-2.5" data-i18n="domains.eyebrow">01 — SIX REALMS OF PHYSICS</p>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-obsidian tracking-tight" data-i18n="domains.title">六大物理探索领域</h2>
+                </div>
+                <p class="text-stone text-sm sm:text-base max-w-md leading-relaxed" data-i18n="domains.subtitle">
+                    从宏观天体力学到微观量子概率云，选择任意学科展厅开启沉浸式交互探索。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- 01 Mechanics -->
+                <a href="categories/mechanics.html" class="reveal-up gallery-card tilt-card block p-5 group">
+                    <div class="art-stage bg-gradient-to-br from-[#F4EFE6] via-[#FAF7F2] to-[#EAE3D5] aspect-[16/10] flex items-center justify-center p-4">
+                        <span class="font-mono text-[11px] text-muted absolute top-3.5 left-4">01</span>
+                        <svg viewBox="0 0 220 140" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="110" cy="24" r="82" fill="none" stroke="#171513" stroke-opacity="0.08" stroke-width="1" stroke-dasharray="3 4"/>
+                            <circle cx="110" cy="24" r="56" fill="none" stroke="#171513" stroke-opacity="0.06" stroke-width="1"/>
+                            <line x1="30" y1="24" x2="190" y2="24" stroke="#171513" stroke-opacity="0.22" stroke-width="1.4" stroke-linecap="round"/>
+                            <circle cx="110" cy="24" r="3" fill="#171513"/>
+                            <line x1="110" y1="24" x2="78" y2="98" stroke="#171513" stroke-opacity="0.1" stroke-width="1.2"/>
+                            <circle cx="78" cy="98" r="10" fill="none" stroke="#171513" stroke-opacity="0.14" stroke-width="1.2"/>
+                            <line x1="110" y1="24" x2="142" y2="98" stroke="#171513" stroke-opacity="0.1" stroke-width="1.2"/>
+                            <circle cx="142" cy="98" r="10" fill="none" stroke="#171513" stroke-opacity="0.14" stroke-width="1.2"/>
+                            <g class="pendulum-arm">
+                                <line x1="110" y1="24" x2="110" y2="104" stroke="#171513" stroke-width="1.6"/>
+                                <circle cx="110" cy="106" r="13" fill="url(#mechGrad)" stroke="#171513" stroke-width="1.4"/>
+                                <circle cx="106" cy="102" r="3.5" fill="#FFFFFF" fill-opacity="0.55"/>
                             </g>
+                            <defs>
+                                <radialGradient id="mechGrad" cx="35%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#F2B880"/>
+                                    <stop offset="100%" stop-color="#C86D2D"/>
+                                </radialGradient>
+                            </defs>
                         </svg>
                     </div>
-                </div>
+                    <div class="pt-5 px-1 flex items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <h3 class="font-serif text-2xl font-semibold text-obsidian group-hover:text-amberburn transition-colors" data-i18n="domains.mechanics.title">力学</h3>
+                            <p class="text-sm text-stone mt-1" data-i18n="domains.mechanics.desc">力与运动、碰撞与动量守恒</p>
+                        </div>
+                        <span class="card-arrow w-10 h-10 rounded-full border border-obsidian/12 flex items-center justify-center text-obsidian shrink-0">
+                            <i class="fas fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 02 Electromagnetism -->
+                <a href="categories/electromagnetism.html" class="reveal-up gallery-card tilt-card block p-5 group" style="transition-delay: 0.06s;">
+                    <div class="art-stage bg-gradient-to-br from-[#F0EEF5] via-[#FAF7F2] to-[#E6E3F0] aspect-[16/10] flex items-center justify-center p-4">
+                        <span class="font-mono text-[11px] text-muted absolute top-3.5 left-4">02</span>
+                        <svg viewBox="0 0 220 140" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="110" cy="70" rx="76" ry="44" fill="none" stroke="#4B7DD1" stroke-opacity="0.32" stroke-width="1.3" class="dash-flow"/>
+                            <ellipse cx="110" cy="70" rx="54" ry="30" fill="none" stroke="#8B6CD9" stroke-opacity="0.45" stroke-width="1.4" class="dash-flow"/>
+                            <ellipse cx="110" cy="70" rx="32" ry="17" fill="none" stroke="#171513" stroke-opacity="0.22" stroke-width="1.2"/>
+                            <line x1="22" y1="70" x2="198" y2="70" stroke="#171513" stroke-opacity="0.12" stroke-width="1"/>
+                            <circle cx="76" cy="70" r="10" fill="#C86D2D" class="pulse-node"/>
+                            <circle cx="144" cy="70" r="10" fill="#4B7DD1" class="pulse-node" style="animation-delay: 1.5s;"/>
+                            <path d="M72.5 70 H79.5 M76 66.5 V73.5" stroke="#FAF7F2" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M140.5 70 H147.5" stroke="#FAF7F2" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="pt-5 px-1 flex items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <h3 class="font-serif text-2xl font-semibold text-obsidian group-hover:text-amberburn transition-colors" data-i18n="domains.em.title">电磁学</h3>
+                            <p class="text-sm text-stone mt-1" data-i18n="domains.em.desc">3D 静电场、磁场与带电粒子</p>
+                        </div>
+                        <span class="card-arrow w-10 h-10 rounded-full border border-obsidian/12 flex items-center justify-center text-obsidian shrink-0">
+                            <i class="fas fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 03 Waves & Oscillations -->
+                <a href="categories/waves.html" class="reveal-up gallery-card tilt-card block p-5 group" style="transition-delay: 0.12s;">
+                    <div class="art-stage bg-gradient-to-br from-[#E9F3F0] via-[#FAF7F2] to-[#E1EEEB] aspect-[16/10] flex items-center justify-center p-4">
+                        <span class="font-mono text-[11px] text-muted absolute top-3.5 left-4">03</span>
+                        <svg viewBox="0 0 220 140" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="16" y1="70" x2="204" y2="70" stroke="#171513" stroke-opacity="0.14" stroke-width="1"/>
+                            <g class="wave-glide">
+                                <path d="M10 70 Q40 30 70 70 T130 70 T190 70 T250 70" fill="none" stroke="#3AA89A" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M10 70 Q40 105 70 70 T130 70 T190 70 T250 70" fill="none" stroke="#C86D2D" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round"/>
+                                <path d="M10 70 Q55 46 100 70 T190 70" fill="none" stroke="#171513" stroke-opacity="0.22" stroke-width="1.1" stroke-dasharray="3 4"/>
+                            </g>
+                            <circle cx="70" cy="70" r="3.5" fill="#171513"/>
+                            <circle cx="130" cy="70" r="3.5" fill="#171513"/>
+                            <circle cx="190" cy="70" r="3.5" fill="#171513"/>
+                        </svg>
+                    </div>
+                    <div class="pt-5 px-1 flex items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <h3 class="font-serif text-2xl font-semibold text-obsidian group-hover:text-amberburn transition-colors" data-i18n="domains.waves.title">振动与波动</h3>
+                            <p class="text-sm text-stone mt-1" data-i18n="domains.waves.desc">简谐运动、多普勒与二维干涉</p>
+                        </div>
+                        <span class="card-arrow w-10 h-10 rounded-full border border-obsidian/12 flex items-center justify-center text-obsidian shrink-0">
+                            <i class="fas fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 04 Optics -->
+                <a href="categories/optics-modern.html" class="reveal-up gallery-card tilt-card block p-5 group">
+                    <div class="art-stage bg-gradient-to-br from-[#F7ECEB] via-[#FAF7F2] to-[#F3E5E9] aspect-[16/10] flex items-center justify-center p-4">
+                        <span class="font-mono text-[11px] text-muted absolute top-3.5 left-4">04</span>
+                        <svg viewBox="0 0 220 140" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Soft Rainbow Arc + Crystal Prism -->
+                            <path d="M36 106 A74 74 0 0 1 184 106" fill="none" stroke="#E85D5D" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M44 106 A66 66 0 0 1 176 106" fill="none" stroke="#E6B450" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M52 106 A58 58 0 0 1 168 106" fill="none" stroke="#3AA89A" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M60 106 A50 50 0 0 1 160 106" fill="none" stroke="#4B7DD1" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="16" y1="86" x2="86" y2="74" stroke="#171513" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="134" y1="70" x2="204" y2="54" stroke="#E8834A" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="138" y1="78" x2="204" y2="78" stroke="#3AA89A" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="141" y1="86" x2="204" y2="102" stroke="#8B6CD9" stroke-width="2" stroke-linecap="round"/>
+                            <polygon points="110,32 146,104 74,104" fill="rgba(255,255,255,0.78)" stroke="#171513" stroke-width="1.6" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="pt-5 px-1 flex items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <h3 class="font-serif text-2xl font-semibold text-obsidian group-hover:text-amberburn transition-colors" data-i18n="domains.optics.title">光学</h3>
+                            <p class="text-sm text-stone mt-1" data-i18n="domains.optics.desc">几何成像、双缝干涉与光色散</p>
+                        </div>
+                        <span class="card-arrow w-10 h-10 rounded-full border border-obsidian/12 flex items-center justify-center text-obsidian shrink-0">
+                            <i class="fas fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 05 Atomic & Modern Physics (NEW) -->
+                <a href="categories/atomic-modern.html" class="reveal-up gallery-card tilt-card block p-5 group" style="transition-delay: 0.06s;">
+                    <div class="art-stage bg-gradient-to-br from-[#EFEAF5] via-[#FAF7F2] to-[#F7ECE4] aspect-[16/10] flex items-center justify-center p-4">
+                        <span class="font-mono text-[11px] text-muted absolute top-3.5 left-4">05</span>
+                        <svg viewBox="0 0 220 140" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Quantum probability cloud rings & electron orbits -->
+                            <circle cx="110" cy="70" r="46" fill="url(#cloudGlow)" opacity="0.55"/>
+                            <g class="orbit-spin">
+                                <ellipse cx="110" cy="70" rx="58" ry="20" fill="none" stroke="#4B7DD1" stroke-opacity="0.45" stroke-width="1.3" transform="rotate(-28 110 70)"/>
+                                <ellipse cx="110" cy="70" rx="58" ry="20" fill="none" stroke="#8B6CD9" stroke-opacity="0.45" stroke-width="1.3" transform="rotate(32 110 70)"/>
+                                <ellipse cx="110" cy="70" rx="58" ry="20" fill="none" stroke="#3AA89A" stroke-opacity="0.45" stroke-width="1.3" transform="rotate(90 110 70)"/>
+                                <circle cx="160" cy="44" r="3" fill="#4B7DD1"/>
+                                <circle cx="62" cy="96" r="3" fill="#8B6CD9"/>
+                            </g>
+                            <!-- Shimmering electron probability cloud dots -->
+                            <g fill="#4B7DD1" opacity="0.5">
+                                <circle cx="84" cy="52" r="1.4"/><circle cx="136" cy="86" r="1.6"/>
+                                <circle cx="92" cy="88" r="1.3"/><circle cx="128" cy="50" r="1.5"/>
+                                <circle cx="146" cy="64" r="1.4"/><circle cx="74" cy="74" r="1.4"/>
+                                <circle cx="104" cy="40" r="1.3"/><circle cx="118" cy="98" r="1.4"/>
+                            </g>
+                            <!-- Hydrogen Proton Nucleus -->
+                            <circle cx="110" cy="70" r="10" fill="#C86D2D" fill-opacity="0.2" class="pulse-node"/>
+                            <circle cx="110" cy="70" r="5" fill="#C86D2D" stroke="#FAF7F2" stroke-width="1.4"/>
+                            <defs>
+                                <radialGradient id="cloudGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#C86D2D" stop-opacity="0.35"/>
+                                    <stop offset="50%" stop-color="#4B7DD1" stop-opacity="0.22"/>
+                                    <stop offset="100%" stop-color="#8B6CD9" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="pt-5 px-1 flex items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <h3 class="font-serif text-2xl font-semibold text-obsidian group-hover:text-amberburn transition-colors" data-i18n="domains.atomic.title">原子物理与近代物理</h3>
+                            <p class="text-sm text-stone mt-1" data-i18n="domains.atomic.desc">电子云、量子跃迁与狭义相对论</p>
+                        </div>
+                        <span class="card-arrow w-10 h-10 rounded-full border border-obsidian/12 flex items-center justify-center text-obsidian shrink-0">
+                            <i class="fas fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 06 Interdisciplinary & Experimental Skills -->
+                <a href="categories/interdisciplinary.html" class="reveal-up gallery-card tilt-card block p-5 group" style="transition-delay: 0.12s;">
+                    <div class="art-stage bg-gradient-to-br from-[#EFF2EC] via-[#FAF7F2] to-[#E7ECE2] aspect-[16/10] flex items-center justify-center p-4">
+                        <span class="font-mono text-[11px] text-muted absolute top-3.5 left-4">06</span>
+                        <svg viewBox="0 0 220 140" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="36" y1="108" x2="188" y2="108" stroke="#171513" stroke-opacity="0.32" stroke-width="1.3"/>
+                            <line x1="36" y1="26" x2="36" y2="108" stroke="#171513" stroke-opacity="0.32" stroke-width="1.3"/>
+                            <line x1="36" y1="80" x2="188" y2="80" stroke="#171513" stroke-opacity="0.07" stroke-width="1"/>
+                            <line x1="36" y1="52" x2="188" y2="52" stroke="#171513" stroke-opacity="0.07" stroke-width="1"/>
+                            <path d="M46 96 C78 88, 102 64, 134 56 S168 42, 182 34" fill="none" stroke="#C86D2D" stroke-width="2.2" stroke-linecap="round"/>
+                            <g stroke="#171513" stroke-opacity="0.4" stroke-width="1.1">
+                                <line x1="64" y1="78" x2="64" y2="96"/>
+                                <line x1="96" y1="62" x2="96" y2="82"/>
+                                <line x1="130" y1="48" x2="130" y2="68"/>
+                                <line x1="164" y1="33" x2="164" y2="51"/>
+                            </g>
+                            <circle cx="64" cy="87" r="3.8" fill="#171513"/>
+                            <circle cx="96" cy="72" r="3.8" fill="#3AA89A"/>
+                            <circle cx="130" cy="58" r="3.8" fill="#171513"/>
+                            <circle cx="164" cy="42" r="4.2" fill="#C86D2D" class="pulse-node"/>
+                        </svg>
+                    </div>
+                    <div class="pt-5 px-1 flex items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <h3 class="font-serif text-2xl font-semibold text-obsidian group-hover:text-amberburn transition-colors" data-i18n="domains.inter.title">交叉领域与实验技能</h3>
+                            <p class="text-sm text-stone mt-1" data-i18n="domains.inter.desc">数据分析、精密仪器与误差处理</p>
+                        </div>
+                        <span class="card-arrow w-10 h-10 rounded-full border border-obsidian/12 flex items-center justify-center text-obsidian shrink-0">
+                            <i class="fas fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Subtle Junior High Physics Coming Soon Banner -->
+            <div class="reveal-up mt-7">
+                <a href="#intro" onclick="AtelierCore.showToast('初中物理启蒙展区正在精心筹备中，敬请期待 ✨', 'Junior High Physics exhibition is coming soon ✨'); return false;" class="gallery-card px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
+                    <div class="flex items-center gap-4">
+                        <span class="w-10 h-10 rounded-full bg-obsidian/5 border border-obsidian/10 flex items-center justify-center text-amberburn shrink-0">
+                            <i class="fas fa-compass text-sm"></i>
+                        </span>
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="font-serif text-xl font-semibold text-obsidian" data-i18n="domains.junior.title">初中物理启蒙展区</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-[#F5EAD8] text-[#9A621C] font-mono text-[10px] tracking-wider uppercase" data-i18n="domains.junior.badge">即将上线</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-stone mt-0.5" data-i18n="domains.junior.desc">直观启蒙物理实验，为科学好奇心打下温柔坚实的地基</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-muted group-hover:text-amberburn transition-colors shrink-0 flex items-center gap-2">
+                        <span data-i18n="domains.junior.cta">预约探索</span>
+                        <i class="fas fa-arrow-right text-[10px]"></i>
+                    </span>
+                </a>
             </div>
         </section>
 
-        <!-- 五大领域部分 -->
-        <section id="categories" class="mb-12">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">五大领域</h2>
-            <p class="mb-8 text-gray-600">探索不同领域的物理现象，体验沉浸式的物理学习之旅。</p>
-            
-            <!-- 第一行：力学、电磁学、振动与波动 -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-                <!-- 力学 -->
-                <div class="transform transition-all duration-300 hover:scale-105 hover:-rotate-1">
-                    <a href="categories/mechanics.html" class="block">
-                        <div class="relative overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-blue-600 to-indigo-700 aspect-[3/2] flex items-center justify-center p-4">
-                            <!-- 背景装饰 -->
-                            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-yellow-400 opacity-20"></div>
-                            <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-blue-300 opacity-20"></div>
-                            
-                            <!-- 力学图标 - 更现代的牛顿摆 -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-3/5 h-3/5 z-10">
-                                <defs>
-                                    <linearGradient id="mechanics-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.9" />
-                                        <stop offset="100%" style="stop-color:#f0f0f0;stop-opacity:0.7" />
-                                    </linearGradient>
-                                </defs>
-                                <!-- 顶部支架 -->
-                                <rect x="30" y="30" width="140" height="10" rx="5" fill="url(#mechanics-grad)" />
-                                
-                                <!-- 中间固定的球 -->
-                                <g class="pendulum-middle">
-                                    <line x1="100" y1="40" x2="100" y2="110" stroke="#ffffff" stroke-width="2" />
-                                    <circle cx="100" cy="120" r="15" fill="url(#mechanics-grad)" />
-                                </g>
-                                
-                                <!-- 右侧的球 -->
-                                <g class="pendulum-right">
-                                    <line x1="140" y1="40" x2="140" y2="110" stroke="#ffffff" stroke-width="2" />
-                                    <circle cx="140" cy="120" r="15" fill="url(#mechanics-grad)" />
-                                </g>
-                                
-                                <!-- 左侧摆动的球带发光效果 -->
-                                <g class="pendulum-left">
-                                    <line x1="60" y1="40" x2="40" y2="90" stroke="#ffffff" stroke-width="2" />
-                                    <circle cx="40" cy="100" r="15" fill="url(#mechanics-grad)" />
-                                    <circle cx="40" cy="100" r="20" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.5" />
-                                    <circle cx="40" cy="100" r="25" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.3" />
-                                </g>
-                            </svg>
-                        </div>
-                        <div class="mt-4 text-center">
-                            <h3 class="text-xl font-bold text-gray-800">力学</h3>
-                        </div>
-                    </a>
+        <!-- 02. Featured Interactive Simulations (6 Cards: 3x2 Symmetric Grid) -->
+        <div id="featured-modules" class="scroll-mt-24"></div>
+        <section id="simulations" class="scroll-mt-24">
+            <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-obsidian/10">
+                <div>
+                    <p class="font-mono text-xs tracking-[0.18em] uppercase text-amberburn mb-2.5" data-i18n="modules.eyebrow">02 — CURATED SIMULATIONS</p>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-obsidian tracking-tight" data-i18n="modules.title">精选互动实验</h2>
                 </div>
+                <p class="text-stone text-sm sm:text-base max-w-md leading-relaxed" data-i18n="modules.subtitle">
+                    严选六大领域的代表性交互实验。实时调节物理参数，亲眼见证规律背后的几何秩序。
+                </p>
+            </div>
 
-                <!-- 电磁学 -->
-                <div class="transform transition-all duration-300 hover:scale-105 hover:rotate-1">
-                    <a href="categories/electromagnetism.html" class="block">
-                        <div class="relative overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-purple-600 to-pink-600 aspect-[3/2] flex items-center justify-center p-4">
-                            <!-- 背景装饰 -->
-                            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-yellow-300 opacity-20"></div>
-                            <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-purple-300 opacity-20"></div>
-                            
-                            <!-- 电磁学图标 - 带动态效果的电磁场 -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-3/5 h-3/5 z-10">
-                                <defs>
-                                    <radialGradient id="electro-grad" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                                        <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.9" />
-                                        <stop offset="100%" style="stop-color:#f0f0f0;stop-opacity:0.6" />
-                                    </radialGradient>
-                                </defs>
-                                <!-- 中心电子 -->
-                                <circle cx="100" cy="100" r="20" fill="url(#electro-grad)" />
-                                
-                                <!-- 电场线 -->
-                                <g opacity="0.8">
-                                    <path d="M 100,60 L 100,30" stroke="#ffffff" stroke-width="2" />
-                                    <path d="M 100,140 L 100,170" stroke="#ffffff" stroke-width="2" />
-                                    <path d="M 60,100 L 30,100" stroke="#ffffff" stroke-width="2" />
-                                    <path d="M 140,100 L 170,100" stroke="#ffffff" stroke-width="2" />
-                                </g>
-                                
-                                <!-- 磁场环 -->
-                                <g fill="none" stroke="#ffffff" opacity="0.6">
-                                    <ellipse cx="100" cy="100" rx="70" ry="40" stroke-width="1.5" transform="rotate(0,100,100)" />
-                                    <ellipse cx="100" cy="100" rx="70" ry="40" stroke-width="1.5" transform="rotate(45,100,100)" />
-                                    <ellipse cx="100" cy="100" rx="70" ry="40" stroke-width="1.5" transform="rotate(90,100,100)" />
-                                    <ellipse cx="100" cy="100" rx="70" ry="40" stroke-width="1.5" transform="rotate(135,100,100)" />
-                                </g>
-                                
-                                <!-- 电荷 + 符号 -->
-                                <g stroke="#ffffff" stroke-width="2">
-                                    <line x1="95" y1="100" x2="105" y2="100" />
-                                    <line x1="100" y1="95" x2="100" y2="105" />
-                                </g>
-                            </svg>
-                        </div>
-                        <div class="mt-4 text-center">
-                            <h3 class="text-xl font-bold text-gray-800">电磁学</h3>
-                        </div>
-                    </a>
-                </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- 1. Momentum Conservation (Mechanics) -->
+                <article class="reveal-up gallery-card tilt-card p-5 flex flex-col group">
+                    <div class="art-stage bg-gradient-to-br from-[#F4EFE6] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/85 border border-obsidian/10 text-[11px] font-semibold text-stone" data-i18n="domains.mechanics.title">力学</span>
+                        <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                        <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 92 Q58 86 100 92 T184 92 L206 92" fill="none" stroke="#4B7DD1" stroke-opacity="0.35" stroke-width="1.5"/>
+                            <path d="M52 74 L168 74 L154 92 L66 92 Z" fill="rgba(255,255,255,0.8)" stroke="#171513" stroke-width="1.5" stroke-linejoin="round"/>
+                            <circle cx="110" cy="44" r="6.5" fill="#C86D2D"/>
+                            <line x1="110" y1="53" x2="110" y2="74" stroke="#171513" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M48 56 H24 M30 51 L24 56 L30 61" fill="none" stroke="#C86D2D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M172 56 H196 M190 51 L196 56 L190 61" fill="none" stroke="#4B7DD1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            <text x="24" y="45" font-family="JetBrains Mono" font-size="9" fill="#C86D2D">-p₁</text>
+                            <text x="180" y="45" font-family="JetBrains Mono" font-size="9" fill="#4B7DD1">+p₂</text>
+                        </svg>
+                    </div>
+                    <div class="flex-1 flex flex-col px-1 relative z-10">
+                        <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="modules.m1.title">动量守恒模型</h3>
+                        <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="modules.m1.desc">
+                            探索人船模型、弹性与非弹性碰撞等经典系统中的动量守恒规律。
+                        </p>
+                        <a href="simulations/mechanics/momentum-conservation.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm">
+                            <span data-i18n="modules.startLab">进入实验</span>
+                            <i class="fas fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+                </article>
 
-                <!-- 振动与波动 -->
-                <div class="transform transition-all duration-300 hover:scale-105 hover:-rotate-1">
-                    <a href="categories/waves.html" class="block">
-                        <div class="relative overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-teal-500 to-green-600 aspect-[3/2] flex items-center justify-center p-4">
-                            <!-- 背景装饰 -->
-                            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-teal-300 opacity-20"></div>
-                            <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-green-300 opacity-20"></div>
-                            
-                            <!-- 振动与波动图标 - 动态波形 -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-3/5 h-3/5 z-10">
-                                <!-- 波动基线 -->
-                                <line x1="20" y1="100" x2="180" y2="100" stroke="#ffffff" stroke-width="1" opacity="0.5" />
-                                
-                                <!-- 波浪线 1 -->
-                                <path d="M 20,100 Q 35,60 50,100 Q 65,140 80,100 Q 95,60 110,100 Q 125,140 140,100 Q 155,60 170,100 Q 185,140 200,100" 
-                                      stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" />
-                                
-                                <!-- 波浪线 2 - 半透明 -->
-                                <path d="M 20,100 Q 42.5,70 65,100 Q 87.5,130 110,100 Q 132.5,70 155,100 Q 177.5,130 200,100" 
-                                      stroke="#ffffff" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round" />
-                                
-                                <!-- 波浪线 3 - 更透明 -->
-                                <path d="M 20,100 Q 50,80 80,100 Q 110,120 140,100 Q 170,80 200,100" 
-                                      stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.4" stroke-linecap="round" />
-                                
-                                <!-- 波动点 -->
-                                <circle cx="50" cy="100" r="6" fill="#ffffff" />
-                                <circle cx="110" cy="100" r="6" fill="#ffffff" />
-                                <circle cx="170" cy="100" r="6" fill="#ffffff" />
-                            </svg>
-                        </div>
-                        <div class="mt-4 text-center">
-                            <h3 class="text-xl font-bold text-gray-800">振动与波动</h3>
-                        </div>
-                    </a>
-                </div>
-                </div>
+                <!-- 2. 3D Electric Field (Electromagnetism) -->
+                <article class="reveal-up gallery-card tilt-card p-5 flex flex-col group" style="transition-delay: 0.06s;">
+                    <div class="art-stage bg-gradient-to-br from-[#F0EEF5] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/85 border border-obsidian/10 text-[11px] font-semibold text-stone" data-i18n="domains.em.title">电磁学</span>
+                        <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                        <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="110" cy="65" rx="70" ry="38" fill="none" stroke="#8B6CD9" stroke-opacity="0.38" stroke-width="1.4" class="dash-flow"/>
+                            <ellipse cx="110" cy="65" rx="46" ry="24" fill="none" stroke="#4B7DD1" stroke-opacity="0.45" stroke-width="1.3" class="dash-flow"/>
+                            <circle cx="80" cy="65" r="8.5" fill="#C86D2D"/>
+                            <circle cx="140" cy="65" r="8.5" fill="#4B7DD1"/>
+                            <path d="M77 65 H83 M80 62 V68" stroke="#FAF7F2" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M137 65 H143" stroke="#FAF7F2" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 flex flex-col px-1 relative z-10">
+                        <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="modules.m2.title">静电场模拟 (3D)</h3>
+                        <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="modules.m2.desc">
+                            自由放置正负点电荷，实时观测三维空间电场线与等势面分布。
+                        </p>
+                        <a href="simulations/electromagnetism/electric-field-3d.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm">
+                            <span data-i18n="modules.startLab">进入实验</span>
+                            <i class="fas fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+                </article>
 
-            <!-- 第二行：光学与现代物理、交叉领域与实验技能、跳转到初中物理 -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- 光学与现代物理 -->
-                <div class="transform transition-all duration-300 hover:scale-105 hover:rotate-1">
-                    <a href="categories/optics-modern.html" class="block">
-                        <div class="relative overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-red-600 to-red-500 aspect-[3/2] flex items-center justify-center p-4">
-                            <!-- 背景装饰 -->
-                            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-yellow-400 opacity-20"></div>
-                            <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-purple-300 opacity-20"></div>
-                            
-                            <!-- 光学与现代物理图标 - 棱镜和量子效应 -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-3/5 h-3/5 z-10">
-                                <!-- 光学图标 - 棱镜 -->
-                                <polygon points="50,70 100,50 150,70 120,130 80,130" fill="#ffffff" opacity="0.6"/>
-                                <!-- 光线 -->
-                                <line x1="20" y1="90" x2="50" y2="70" stroke="#ffffff" stroke-width="2"/>
-                                <!-- 光谱 -->
-                                <path d="M 120,130 Q 150,150 180,120" stroke="#FF0000" stroke-width="3" fill="none"/>
-                                <path d="M 120,130 Q 150,145 180,115" stroke="#FF7F00" stroke-width="3" fill="none"/>
-                                <path d="M 120,130 Q 150,140 180,110" stroke="#FFFF00" stroke-width="3" fill="none"/>
-                                <path d="M 120,130 Q 150,135 180,105" stroke="#00FF00" stroke-width="3" fill="none"/>
-                                <path d="M 120,130 Q 150,130 180,100" stroke="#0000FF" stroke-width="3" fill="none"/>
-                                <path d="M 120,130 Q 150,125 180,95" stroke="#4B0082" stroke-width="3" fill="none"/>
-                                <path d="M 120,130 Q 150,120 180,90" stroke="#8F00FF" stroke-width="3" fill="none"/>
-                                <!-- 原子模型 -->
-                                <circle cx="70" cy="160" r="5" fill="#ffffff"/>
-                                <ellipse cx="70" cy="160" rx="20" ry="10" fill="none" stroke="#ffffff" stroke-width="1"/>
-                                <ellipse cx="70" cy="160" rx="30" ry="15" fill="none" stroke="#ffffff" stroke-width="1"/>
-                            </svg>
-                        </div>
-                        <div class="mt-4 text-center">
-                            <h3 class="text-xl font-bold text-gray-800">光学与现代物理</h3>
-                        </div>
-                    </a>
-                </div>
+                <!-- 3. 2D Wave Interference (Waves) -->
+                <article class="reveal-up gallery-card tilt-card p-5 flex flex-col group" style="transition-delay: 0.12s;">
+                    <div class="art-stage bg-gradient-to-br from-[#E9F3F0] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/85 border border-obsidian/10 text-[11px] font-semibold text-stone" data-i18n="domains.waves.title">振动与波动</span>
+                        <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#F5E4E8] text-[#A8405A] text-[11px] font-semibold" data-i18n="level.advanced">高级</span>
+                        <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="76" cy="65" r="14" fill="none" stroke="#3AA89A" stroke-opacity="0.7" stroke-width="1.4"/>
+                            <circle cx="76" cy="65" r="28" fill="none" stroke="#3AA89A" stroke-opacity="0.48" stroke-width="1.3"/>
+                            <circle cx="76" cy="65" r="42" fill="none" stroke="#3AA89A" stroke-opacity="0.28" stroke-width="1.1"/>
+                            <circle cx="76" cy="65" r="4" fill="#171513"/>
+                            <circle cx="144" cy="65" r="14" fill="none" stroke="#C86D2D" stroke-opacity="0.7" stroke-width="1.4"/>
+                            <circle cx="144" cy="65" r="28" fill="none" stroke="#C86D2D" stroke-opacity="0.48" stroke-width="1.3"/>
+                            <circle cx="144" cy="65" r="42" fill="none" stroke="#C86D2D" stroke-opacity="0.28" stroke-width="1.1"/>
+                            <circle cx="144" cy="65" r="4" fill="#C86D2D"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 flex flex-col px-1 relative z-10">
+                        <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="modules.m3.title">波的二维干涉</h3>
+                        <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="modules.m3.desc">
+                            观察双波源在二维平面上产生的干涉叠加图样，支持多种经典视觉渲染风格。
+                        </p>
+                        <a href="simulations/waves/wave2d.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm">
+                            <span data-i18n="modules.startLab">进入实验</span>
+                            <i class="fas fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+                </article>
 
-                <!-- 交叉领域与实验技能 -->
-                <div class="transform transition-all duration-300 hover:scale-105 hover:-rotate-1">
-                    <a href="categories/interdisciplinary.html" class="block">
-                        <div class="relative overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-gray-700 to-gray-500 aspect-[3/2] flex items-center justify-center p-4">
-                            <!-- 背景装饰 -->
-                            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-blue-400 opacity-20"></div>
-                            <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-green-300 opacity-20"></div>
-                            
-                            <!-- 交叉领域与实验技能图标 -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-3/5 h-3/5 z-10">
-                                <!-- 显微镜 -->
-                                <rect x="80" y="120" width="40" height="20" rx="2" fill="#ffffff" opacity="0.8"/>
-                                <rect x="90" y="140" width="20" height="10" rx="1" fill="#ffffff" opacity="0.8"/>
-                                <rect x="95" y="70" width="10" height="50" fill="#ffffff" opacity="0.8"/>
-                                <!-- 转盘 -->
-                                <circle cx="100" cy="60" r="20" fill="#ffffff" opacity="0.6"/>
-                                <circle cx="100" cy="60" r="15" fill="none" stroke="#ffffff" stroke-width="2"/>
-                                <!-- 数据图表 -->
-                                <rect x="140" y="70" width="40" height="40" rx="2" fill="#ffffff" opacity="0.4"/>
-                                <polyline points="145,100 155,80 165,90 175,75" fill="none" stroke="#F97316" stroke-width="2"/>
-                                <!-- 化学烧杯 -->
-                                <path d="M 30,90 L 40,120 L 60,120 L 70,90" fill="none" stroke="#ffffff" stroke-width="2"/>
-                                <line x1="25" y1="90" x2="75" y2="90" stroke="#ffffff" stroke-width="2"/>
-                                <path d="M 40,100 Q 50,110 60,100" fill="none" stroke="#3B82F6" stroke-width="2"/>
-                                <!-- 连接线 -->
-                                <line x1="70" y1="100" x2="90" y2="100" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,2"/>
-                                <line x1="110" y1="100" x2="140" y2="100" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,2"/>
-                            </svg>
+                <!-- 4. Double-Slit Interference (Optics) -->
+                <article class="reveal-up gallery-card tilt-card p-5 flex flex-col group">
+                    <div class="art-stage bg-gradient-to-br from-[#F7ECEB] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/85 border border-obsidian/10 text-[11px] font-semibold text-stone" data-i18n="domains.optics.title">光学</span>
+                        <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                        <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="16" y1="65" x2="54" y2="65" stroke="#C86D2D" stroke-width="2" stroke-linecap="round"/>
+                            <rect x="64" y="20" width="5" height="30" rx="2.5" fill="#171513"/>
+                            <rect x="64" y="59" width="5" height="12" rx="2.5" fill="#171513"/>
+                            <rect x="64" y="80" width="5" height="30" rx="2.5" fill="#171513"/>
+                            <path d="M70 54 Q112 34 176 50" fill="none" stroke="#3AA89A" stroke-width="1.4" stroke-opacity="0.8"/>
+                            <path d="M70 76 Q112 96 176 80" fill="none" stroke="#C86D2D" stroke-width="1.4" stroke-opacity="0.8"/>
+                            <path d="M70 54 L176 65 L70 76" fill="none" stroke="#171513" stroke-opacity="0.22" stroke-width="1.2"/>
+                            <path d="M182 22 Q192 32 182 42 Q200 54 182 65 Q200 76 182 88 Q192 98 182 108" fill="none" stroke="#C86D2D" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="182" y1="20" x2="182" y2="110" stroke="#171513" stroke-opacity="0.2" stroke-width="1"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 flex flex-col px-1 relative z-10">
+                        <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="modules.m4.title">双缝干涉测波长</h3>
+                        <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="modules.m4.desc">
+                            探索光的波动本性，实时调节缝距、屏距与光波波长，测量明暗条纹间距。
+                        </p>
+                        <a href="simulations/optics-modern/double-slit.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm">
+                            <span data-i18n="modules.startLab">进入实验</span>
+                            <i class="fas fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 5. Special Relativity (Atomic & Modern Physics) -->
+                <article class="reveal-up gallery-card tilt-card p-5 flex flex-col group" style="transition-delay: 0.06s;">
+                    <div class="art-stage bg-gradient-to-br from-[#EFEAF5] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/85 border border-obsidian/10 text-[11px] font-semibold text-stone" data-i18n="domains.atomic.title">原子与近代</span>
+                        <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#F5E4E8] text-[#A8405A] text-[11px] font-semibold" data-i18n="level.advanced">高级</span>
+                        <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Minkowski Spacetime Light Cone -->
+                            <line x1="110" y1="18" x2="110" y2="112" stroke="#171513" stroke-opacity="0.3" stroke-width="1.3"/>
+                            <line x1="36" y1="65" x2="184" y2="65" stroke="#171513" stroke-opacity="0.3" stroke-width="1.3"/>
+                            <polygon points="110,65 62,22 158,22" fill="#E6B450" fill-opacity="0.16"/>
+                            <polygon points="110,65 62,108 158,108" fill="#4B7DD1" fill-opacity="0.14"/>
+                            <line x1="62" y1="22" x2="158" y2="108" stroke="#C86D2D" stroke-width="1.6" stroke-dasharray="4 3"/>
+                            <line x1="158" y1="22" x2="62" y2="108" stroke="#C86D2D" stroke-width="1.6" stroke-dasharray="4 3"/>
+                            <path d="M110 110 Q112 65 130 22" fill="none" stroke="#8B6CD9" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="110" cy="65" r="4" fill="#171513"/>
+                            <text x="115" y="24" font-family="JetBrains Mono" font-size="9" fill="#5B554E">ct</text>
+                            <text x="174" y="61" font-family="JetBrains Mono" font-size="9" fill="#5B554E">x</text>
+                        </svg>
+                    </div>
+                    <div class="flex-1 flex flex-col px-1 relative z-10">
+                        <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="modules.m5.title">狭义相对论</h3>
+                        <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="modules.m5.desc">
+                            通过时空图与实时洛伦兹变换，直观体验时间膨胀与尺缩效应。
+                        </p>
+                        <a href="simulations/optics-modern/relativity/relativity.html" class="magnetic-btn btn-obsidian w-full py-2.5 text-sm">
+                            <span data-i18n="modules.startLab">进入实验</span>
+                            <i class="fas fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 6. Data Analysis & Processing (Interdisciplinary) -->
+                <article class="reveal-up gallery-card tilt-card p-5 flex flex-col group" style="transition-delay: 0.12s;">
+                    <div class="art-stage bg-gradient-to-br from-[#EFF2EC] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                        <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/85 border border-obsidian/10 text-[11px] font-semibold text-stone" data-i18n="domains.inter.title">交叉领域与实验技能</span>
+                        <div class="absolute top-3.5 right-3.5 flex items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
                         </div>
-                        <div class="mt-4 text-center">
-                            <h3 class="text-xl font-bold text-gray-800">交叉领域与实验技能</h3>
-                        </div>
-                    </a>
-                </div>
-                
-                <!-- 跳转到初中物理 -->
-                <div class="transform transition-all duration-300 hover:scale-105 hover:rotate-1">
-                    <a href="#" class="block">
-                        <div class="relative overflow-hidden rounded-2xl shadow-lg bg-gradient-to-br from-amber-500 to-orange-600 aspect-[3/2] flex items-center justify-center p-4">
-                            <!-- 背景装饰 -->
-                            <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-yellow-300 opacity-20"></div>
-                            <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-orange-300 opacity-20"></div>
-                            
-                            <!-- 初中物理图标 -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-3/5 h-3/5 z-10">
-                                <!-- 书本 -->
-                                <path d="M50,50 L150,50 L150,150 L50,150 C40,150 40,50 50,50" fill="none" stroke="#ffffff" stroke-width="2" />
-                                <path d="M50,50 C60,50 60,150 50,150" fill="none" stroke="#ffffff" stroke-width="2" />
-                                
-                                <!-- 书页 -->
-                                <line x1="70" y1="70" x2="130" y2="70" stroke="#ffffff" stroke-width="1.5" opacity="0.8" />
-                                <line x1="70" y1="85" x2="130" y2="85" stroke="#ffffff" stroke-width="1.5" opacity="0.8" />
-                                <line x1="70" y1="100" x2="110" y2="100" stroke="#ffffff" stroke-width="1.5" opacity="0.8" />
-                                
-                                <!-- 放大镜 -->
-                                <circle cx="130" cy="115" r="20" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.9" />
-                                <line x1="145" y1="130" x2="160" y2="145" stroke="#ffffff" stroke-width="3" />
-                                
-                                <!-- 箭头 - 表示跳转 -->
-                                <path d="M100,180 L120,165 L100,150 Q110,165 100,180" fill="#ffffff" opacity="0.9" />
-                                <line x1="80" y1="165" x2="100" y2="165" stroke="#ffffff" stroke-width="2.5" />
-                            </svg>
-                        </div>
-                        <div class="mt-4 text-center">
-                            <h3 class="text-xl font-bold text-gray-800">跳转到初中物理</h3>
-                        </div>
-                    </a>
-                </div>
+                        <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                            <line x1="36" y1="98" x2="184" y2="98" stroke="#171513" stroke-opacity="0.3" stroke-width="1.3"/>
+                            <line x1="36" y1="24" x2="36" y2="98" stroke="#171513" stroke-opacity="0.3" stroke-width="1.3"/>
+                            <path d="M44 90 Q108 54 176 34" fill="none" stroke="#C86D2D" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="62" cy="80" r="3.5" fill="#171513"/>
+                            <circle cx="94" cy="66" r="3.5" fill="#171513"/>
+                            <circle cx="128" cy="54" r="3.5" fill="#4B7DD1"/>
+                            <circle cx="160" cy="40" r="3.5" fill="#C86D2D"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 flex flex-col px-1 relative z-10">
+                        <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="modules.m6.title">数据分析与处理</h3>
+                        <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="modules.m6.desc">
+                            学习物理实验数据的统计分析、误差棒处理与科学图形拟合方法。
+                        </p>
+                        <a href="categories/interdisciplinary.html" class="magnetic-btn btn-glass w-full py-2.5 text-sm">
+                            <span data-i18n="modules.startLearning">前往实验专区</span>
+                            <i class="fas fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+                </article>
             </div>
         </section>
 
-        <!-- 热门模块部分 -->
-        <section id="simulations" class="mb-12">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">热门模块</h2>
-            <p class="mb-8 text-gray-600">这些是我们平台上精选的物理模拟实验，每个领域各一个。每个模拟都提供了交互控制，让您能够调整参数，观察变化。更多模块可在各领域页面中找到。</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 力学 - 动量守恒模型 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 水面 -->
-                            <rect x="0" y="150" width="200" height="50" fill="#5E6AD2" opacity="0.3"/>
-                            <!-- 船 -->
-                            <path d="M 50 130 L 150 130 L 160 150 L 40 150 Z" fill="#F59E0B"/>
-                            <!-- 人物 -->
-                            <!-- 头部 -->
-                            <circle cx="100" cy="90" r="10" fill="#10B981"/>
-                            <!-- 身体 -->
-                            <line x1="100" y1="100" x2="100" y2="120" stroke="#10B981" stroke-width="4"/>
-                            <!-- 手臂 -->
-                            <line x1="100" y1="105" x2="85" y2="115" stroke="#10B981" stroke-width="3"/>
-                            <line x1="100" y1="105" x2="115" y2="115" stroke="#10B981" stroke-width="3"/>
-                            <!-- 腿部 -->
-                            <line x1="100" y1="120" x2="90" y2="130" stroke="#10B981" stroke-width="3"/>
-                            <line x1="100" y1="120" x2="110" y2="130" stroke="#10B981" stroke-width="3"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">动量守恒模型</h3>
-                            <span class="text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded">基础</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">探索动量守恒定律在不同物理系统中的应用和表现。</p>
-                        <a href="simulations/mechanics/momentum-conservation.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition duration-300 btn">
-                            <i class="fas fa-exchange-alt mr-2"></i>开始实验
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 电磁学 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 电磁感应图案 -->
-                            <circle cx="100" cy="100" r="40" fill="none" stroke="#5E6AD2" stroke-width="2"/>
-                            <circle cx="100" cy="100" r="30" fill="none" stroke="#5E6AD2" stroke-width="1.5" stroke-dasharray="4,2"/>
-                            <!-- 磁感线 -->
-                            <path d="M 60,100 Q 80,70 100,100 Q 120,130 140,100" fill="none" stroke="#F59E0B" stroke-width="2"/>
-                            <path d="M 60,90 Q 80,60 100,90 Q 120,120 140,90" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.7"/>
-                            <path d="M 60,110 Q 80,80 100,110 Q 120,140 140,110" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.7"/>
-                            <!-- 导线和电流 -->
-                            <line x1="100" y1="50" x2="100" y2="150" stroke="#10B981" stroke-width="3"/>
-                            <polygon points="100,60 95,70 105,70" fill="#10B981"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">电磁感应实验 <span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">探索移动导体棒在磁场中产生感应电动势的现象和规律。</p>
-                        <a href="categories/electromagnetism.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition duration-300 btn">
-                            <i class="fas fa-bolt mr-2"></i>开始实验
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 振动与波动 - 波的二维干涉 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 波的二维干涉图案 -->
-                            <!-- 波源1 -->
-                            <circle cx="50" cy="100" r="5" fill="#5E6AD2"/>
-                            <!-- 波源2 -->
-                            <circle cx="150" cy="100" r="5" fill="#5E6AD2"/>
-                            
-                            <!-- 波纹 - 波源1 -->
-                            <circle cx="50" cy="100" r="20" fill="none" stroke="#5E6AD2" stroke-width="1" opacity="0.8"/>
-                            <circle cx="50" cy="100" r="40" fill="none" stroke="#5E6AD2" stroke-width="1" opacity="0.6"/>
-                            <circle cx="50" cy="100" r="60" fill="none" stroke="#5E6AD2" stroke-width="1" opacity="0.4"/>
-                            <circle cx="50" cy="100" r="80" fill="none" stroke="#5E6AD2" stroke-width="1" opacity="0.2"/>
-                            
-                            <!-- 波纹 - 波源2 -->
-                            <circle cx="150" cy="100" r="20" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.8"/>
-                            <circle cx="150" cy="100" r="40" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.6"/>
-                            <circle cx="150" cy="100" r="60" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.4"/>
-                            <circle cx="150" cy="100" r="80" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.2"/>
-                            
-                            <!-- 干涉区域 -->
-                            <path d="M 80 40 C 100 60, 100 140, 120 160" stroke="#10B981" stroke-width="2" fill="none" stroke-dasharray="5,3"/>
-                            <path d="M 80 160 C 100 140, 100 60, 120 40" stroke="#10B981" stroke-width="2" fill="none" stroke-dasharray="5,3"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">波的二维干涉</h3>
-                            <span class="text-xs font-medium bg-red-100 text-red-800 px-2 py-1 rounded">高级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">观察两个波源在二维平面上产生的干涉图样，有多种效果可以选择。</p>
-                        <a href="simulations/waves/wave2d.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition duration-300 btn">
-                            <i class="fas fa-water mr-2"></i>开始实验
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 光学与现代物理 - 双缝干涉 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 双缝干涉图案 -->
-                            <rect x="20" y="80" width="10" height="40" fill="#5E6AD2" opacity="0.9"/>
-                            <rect x="50" y="80" width="10" height="40" fill="#5E6AD2" opacity="0.9"/>
-                            
-                            <!-- 入射光 -->
-                            <line x1="0" y1="100" x2="20" y2="100" stroke="#F59E0B" stroke-width="2"/>
-                            <polygon points="15,95 20,100 15,105" fill="#F59E0B"/>
-                            
-                            <!-- 干涉图样 -->
-                            <path d="M 60 100 Q 80 60, 100 100 Q 120 140, 140 100 Q 160 60, 180 100" stroke="#10B981" stroke-width="2" fill="none"/>
-                            <path d="M 60 100 Q 80 140, 100 100 Q 120 60, 140 100 Q 160 140, 180 100" stroke="#10B981" stroke-width="2" fill="none" opacity="0.5"/>
-                            
-                            <!-- 干涉条纹 -->
-                            <rect x="180" y="70" width="5" height="10" fill="#10B981" opacity="0.8"/>
-                            <rect x="180" y="90" width="5" height="10" fill="#10B981" opacity="0.8"/>
-                            <rect x="180" y="110" width="5" height="10" fill="#10B981" opacity="0.8"/>
-                            <rect x="180" y="130" width="5" height="10" fill="#10B981" opacity="0.8"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">双缝干涉测波长</h3>
-                            <span class="text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded">基础</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">探索光的波动性，通过双缝干涉现象测量光的波长。</p>
-                        <a href="simulations/optics-modern/double-slit.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition duration-300 btn">
-                            <i class="fas fa-microscope mr-2"></i>开始实验
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 交叉领域与实验技能 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden">
-                    <div class="h-48 overflow-hidden bg-indigo-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 数据分析图标 -->
-                            <rect x="40" y="60" width="120" height="80" rx="4" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
-                            
-                            <!-- 坐标轴 -->
-                            <line x1="60" y1="120" x2="140" y2="120" stroke="#64748b" stroke-width="2"/>
-                            <line x1="60" y1="120" x2="60" y2="80" stroke="#64748b" stroke-width="2"/>
-                            
-                            <!-- 数据点和拟合曲线 -->
-                            <circle cx="80" cy="100" r="3" fill="#3b82f6"/>
-                            <circle cx="90" cy="90" r="3" fill="#3b82f6"/>
-                            <circle cx="100" cy="95" r="3" fill="#3b82f6"/>
-                            <circle cx="110" cy="85" r="3" fill="#3b82f6"/>
-                            <circle cx="120" cy="80" r="3" fill="#3b82f6"/>
-                            
-                            <path d="M 60,105 Q 90,75 120,80" stroke="#ef4444" stroke-width="2" fill="none"/>
-                            
-                            <!-- 误差棒 -->
-                            <line x1="80" y1="95" x2="80" y2="105" stroke="#64748b" stroke-width="1"/>
-                            <line x1="90" y1="85" x2="90" y2="95" stroke="#64748b" stroke-width="1"/>
-                            <line x1="100" y1="90" x2="100" y2="100" stroke="#64748b" stroke-width="1"/>
-                            <line x1="110" y1="80" x2="110" y2="90" stroke="#64748b" stroke-width="1"/>
-                            <line x1="120" y1="75" x2="120" y2="85" stroke="#64748b" stroke-width="1"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">数据分析与处理 <span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                    </div>
-                        <p class="text-gray-600 mb-4">学习物理实验数据的统计分析、误差处理和图形可视化技巧。</p>
-                        <a href="categories/interdisciplinary.html" class="inline-block bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition duration-300 btn">
-                            <i class="fas fa-chart-line mr-2"></i>开始学习
-                        </a>
-                    </div>
+        <!-- 03. About & Teaching Notes -->
+        <section id="about" class="scroll-mt-24">
+            <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-obsidian/10">
+                <div>
+                    <p class="font-mono text-xs tracking-[0.18em] uppercase text-amberburn mb-2.5" data-i18n="about.eyebrow">03 — STORY &amp; METHODOLOGY</p>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-obsidian tracking-tight" data-i18n="about.title">关于本项目</h2>
                 </div>
             </div>
-        </section>
 
-        <!-- 关于项目 -->
-        <section id="about" class="mb-12">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">关于项目</h2>
-            <div class="bg-white rounded-xl shadow-md p-6 md:p-8">
-                <div class="md:flex items-start">
-                    <div class="md:flex-1 mr-8">
-                        <h3 class="text-xl font-semibold mb-4 text-gray-800">项目目标</h3>
-                        <p class="text-gray-600 mb-4">本项目旨在通过交互式可视化模拟，帮助高中生更直观地理解物理概念和原理。每个模拟都经过精心设计，既符合教学大纲要求，又能激发学生的学习兴趣。</p>
-                        <p class="text-gray-600 mb-4">通过调整参数、观察现象变化，学生可以主动探索物理规律，培养科学思维和实验能力。</p>
-                        <h3 class="text-xl font-semibold mb-4 text-gray-800 mt-6">作者简介</h3>
-                        <p class="text-gray-600">Lisa，AI 教育资深研究者，个人网站开发ing。公众号：<a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" class="text-indigo-600 hover:underline">Lisa是个机器人</a></p>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+                <div class="reveal-up lg:col-span-7 gallery-card p-8 sm:p-10 flex flex-col justify-between gap-8">
+                    <div>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-amberburn block mb-4" data-i18n="about.missionTitle">项目初心 · THE VISION</span>
+                        <p class="text-stone leading-relaxed text-base mb-4" data-i18n="about.missionP1">
+                            本项目旨在通过交互式可视化模拟，帮助高中生直观理解物理概念与底层原理。每个模拟都经过精心设计，既贴合教学大纲，也希望能褪去物理枯燥冰冷的外衣，呈现科学本身的秩序与美感。
+                        </p>
+                        <p class="text-stone leading-relaxed text-base" data-i18n="about.missionP2">
+                            通过亲手调节参数、观察动态演化，学习者可以主动发现规律，培养真正的物理直觉与科学思维。
+                        </p>
                     </div>
-                    <div class="md:flex-1 mt-6 md:mt-0">
-                        <div class="bg-gray-50 p-6 rounded-lg border border-gray-100">
-                            <h3 class="text-xl font-semibold mb-4 text-gray-800">教学建议</h3>
-                            <ul class="space-y-3 text-gray-600">
-                                <li class="flex items-start">
-                                    <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
-                                    <span>将模拟演示与课堂讲解相结合，加深学生理解</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
-                                    <span>鼓励学生自主探索，提出问题并寻找答案</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
-                                    <span>设计探究性任务，引导学生发现物理规律</span>
-                                </li>
-                                <li class="flex items-start">
-                                    <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
-                                    <span>结合实际生活现象，增强学习的实用性</span>
-                                </li>
-                            </ul>
+
+                    <div class="pt-6 border-t border-obsidian/10 flex flex-col sm:flex-row sm:items-center gap-5">
+                        <div class="w-14 h-14 rounded-full bg-obsidian text-alabaster flex items-center justify-center font-serif text-2xl font-semibold shrink-0 shadow-md">
+                            L
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-xl font-semibold text-obsidian mb-1" data-i18n="about.authorTitle">关于作者</h3>
+                            <p class="text-sm text-stone leading-relaxed">
+                                <span data-i18n="about.authorDesc">Lisa，AI 教育资深研究者，个人网站持续打磨中。公众号：</span>
+                                <a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" class="text-amberburn font-semibold underline decoration-amberburn/40 underline-offset-4 hover:decoration-amberburn transition-colors">
+                                    <span data-i18n="about.wechatName">Lisa是个机器人</span>
+                                </a>
+                            </p>
                         </div>
                     </div>
+                </div>
+
+                <div class="reveal-up lg:col-span-5 rounded-[24px] bg-gradient-to-br from-[#F4EDE2] to-[#FAF7F2] border border-obsidian/10 p-8 sm:p-10 shadow-[0_14px_34px_-16px_rgba(23,21,19,0.08)]" style="transition-delay: 0.08s;">
+                    <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-amberburn block mb-3" data-i18n="about.tipsEyebrow">INQUIRY NOTES</span>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian mb-6" data-i18n="about.tipsTitle">教学与探究建议</h3>
+
+                    <ul class="divide-y divide-obsidian/10">
+                        <li class="py-4 first:pt-0 flex items-start gap-4">
+                            <span class="font-mono text-xs text-amberburn pt-1">01</span>
+                            <span class="text-sm text-obsidian/85 leading-relaxed" data-i18n="about.tip1">将动态模拟演示与课堂讲解结合，让抽象规律一目了然</span>
+                        </li>
+                        <li class="py-4 flex items-start gap-4">
+                            <span class="font-mono text-xs text-amberburn pt-1">02</span>
+                            <span class="text-sm text-obsidian/85 leading-relaxed" data-i18n="about.tip2">自由拨动滑块进行对照实验，在自主探索中提出并验证猜想</span>
+                        </li>
+                        <li class="py-4 flex items-start gap-4">
+                            <span class="font-mono text-xs text-amberburn pt-1">03</span>
+                            <span class="text-sm text-obsidian/85 leading-relaxed" data-i18n="about.tip3">先预测物理现象的变化趋势再运行动画，深刻内化核心原理</span>
+                        </li>
+                        <li class="py-4 last:pb-0 flex items-start gap-4">
+                            <span class="font-mono text-xs text-amberburn pt-1">04</span>
+                            <span class="text-sm text-obsidian/85 leading-relaxed" data-i18n="about.tip4">结合日常生活中的光影与力学现象，体会科学与自然的统一</span>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- 页脚 -->
-    <footer class="bg-gray-50 border-t border-gray-200 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="md:flex md:justify-between">
-                <div class="mb-8 md:mb-0">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">高中物理可视化教学平台</h3>
-                    <p class="text-gray-600">让抽象的物理概念变得直观易懂</p>
+    <!-- Minimalist Architectural Footer -->
+    <footer class="bg-[#F2ECE3]/80 border-t border-obsidian/10 pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-obsidian/10">
+                <div class="md:col-span-5">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-3" data-i18n="footer.brand">高中物理可视化教学平台</h3>
+                    <p class="text-sm text-stone max-w-sm leading-relaxed mb-5" data-i18n="footer.tagline">
+                        让抽象的物理规律在优雅的视觉交互中自然显现。
+                    </p>
+                    <button id="replay-intro-btn" type="button" class="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-amberburn hover:text-obsidian transition-colors">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        <span data-i18n="footer.replay">重播棱镜入场动画</span>
+                    </button>
                 </div>
-                <div class="grid grid-cols-2 gap-8 md:grid-cols-3">
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-800 mb-4">资源链接</h4>
-                        <ul class="space-y-2 text-sm text-gray-600">
-                            <li><a href="#" class="hover:text-indigo-600">教学指南</a></li>
-                            <li><a href="#" class="hover:text-indigo-600">常见问题</a></li>
-                            <li><a href="#" class="hover:text-indigo-600">更新日志</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-800 mb-4">相关资源</h4>
-                        <ul class="space-y-2 text-sm text-gray-600">
-                            <li><a href="#" class="hover:text-indigo-600">物理教学资料</a></li>
-                            <li><a href="#" class="hover:text-indigo-600">实验指导</a></li>
-                            <li><a href="#" class="hover:text-indigo-600">学习社区</a></li>
-                        </ul>
-                    </div>
+
+                <div class="md:col-span-3">
+                    <h4 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="footer.col1">六大领域</h4>
+                    <ul class="space-y-2 text-sm text-stone">
+                        <li><a href="categories/mechanics.html" class="hover:text-obsidian transition-colors" data-i18n="domains.mechanics.title">力学</a></li>
+                        <li><a href="categories/electromagnetism.html" class="hover:text-obsidian transition-colors" data-i18n="domains.em.title">电磁学</a></li>
+                        <li><a href="categories/waves.html" class="hover:text-obsidian transition-colors" data-i18n="domains.waves.title">振动与波动</a></li>
+                        <li><a href="categories/optics-modern.html" class="hover:text-obsidian transition-colors" data-i18n="domains.optics.title">光学</a></li>
+                        <li><a href="categories/atomic-modern.html" class="hover:text-obsidian transition-colors" data-i18n="domains.atomic.title">原子物理与近代物理</a></li>
+                        <li><a href="categories/interdisciplinary.html" class="hover:text-obsidian transition-colors" data-i18n="domains.inter.title">交叉领域与实验技能</a></li>
+                    </ul>
+                </div>
+
+                <div class="md:col-span-4">
+                    <h4 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="footer.col2">相关资源</h4>
+                    <ul class="space-y-2.5 text-sm text-stone">
+                        <li><a href="#categories" class="hover:text-obsidian transition-colors" data-i18n="footer.materials">物理教学资料</a></li>
+                        <li><a href="#simulations" class="hover:text-obsidian transition-colors" data-i18n="footer.labGuide">实验指导</a></li>
+                        <li><a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" class="hover:text-obsidian transition-colors" data-i18n="footer.community">学习社区</a></li>
+                    </ul>
                 </div>
             </div>
-            <div class="mt-8 pt-8 border-t border-gray-200 md:flex md:items-center md:justify-between">
-                <p class="text-sm text-gray-500">&copy; 2025 物理可视化教学平台. 保留所有权利.</p>
-                <div class="flex space-x-6 mt-4 md:mt-0">
-                    <a href="https://github.com/Lisa94destiny" target="_blank" class="text-gray-400 hover:text-indigo-600">
-                        <i class="fab fa-github"></i>
+
+            <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-muted font-mono" data-i18n="footer.copyright">
+                    &copy; 2025–2026 ATELIER PHYSICS · ALL RIGHTS RESERVED.
+                </p>
+                <div class="flex items-center gap-3">
+                    <a href="https://github.com/Lisa94destiny" target="_blank" aria-label="GitHub" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian hover:border-obsidian transition-all">
+                        <i class="fab fa-github text-sm"></i>
                     </a>
-                    <a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" class="text-gray-400 hover:text-indigo-600">
-                        <i class="fab fa-weixin"></i>
+                    <a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" aria-label="WeChat" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian hover:border-obsidian transition-all">
+                        <i class="fab fa-weixin text-sm"></i>
                     </a>
-                    <a href="#" class="text-gray-400 hover:text-indigo-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 inline-block">
-                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                            <path d="M17 7L7 17M7 7l10 10" />
-                        </svg>
-                    </a>
-                    <a href="https://x.com/AIstardustX" target="_blank" class="text-gray-400 hover:text-indigo-600">
-                        <i class="fab fa-twitter"></i>
+                    <a href="https://x.com/AIstardustX" target="_blank" aria-label="X / Twitter" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian hover:border-obsidian transition-all">
+                        <i class="fab fa-twitter text-sm"></i>
                     </a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- JavaScript -->
+    <!-- Subtle Frosted Toast -->
+    <div id="luminous-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-obsidian text-alabaster text-xs font-medium tracking-wide shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4"></div>
+
+    <!-- Homepage Interactive Canvas + Shared AtelierCore Boot -->
     <script>
-        // 移动端菜单切换
-        const mobileMenuButton = document.getElementById('mobile-menu-button');
-        const mobileMenu = document.getElementById('mobile-menu');
-        
-        mobileMenuButton.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
-        
-        // 平滑滚动
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
-                });
-                
-                // 如果是移动端，点击后关闭菜单
-                if (!mobileMenu.classList.contains('hidden')) {
-                    mobileMenu.classList.add('hidden');
+        const HOME_I18N = {
+            zh: {
+                'page.title': '高中物理可视化教学 | Atelier Physics',
+                'curtain.title': '物理可视化艺廊',
+                'curtain.sub': 'ATELIER PHYSICS · LIGHT & MOTION',
+                'nav.intro': '简介',
+                'nav.categories': '六大领域',
+                'nav.simulations': '热门模块',
+                'nav.about': '关于项目',
+                'hero.eyebrow': 'HIGH SCHOOL PHYSICS · INTERACTIVE VISUALIZATION',
+                'hero.line1': '让自然规律，',
+                'hero.line2': '在光影与运动中显形',
+                'hero.desc': '将抽象的高中物理公式化为触手可及的实时视觉实验。拨动参数、观察场与波的律动，用优雅直观的方式建立真正的物理直觉。',
+                'hero.ctaStart': '开始探索实验',
+                'hero.audioGuide': '上手导引',
+                'hero.stat1': '大核心学科领域',
+                'hero.stat2': '交互式物理模拟',
+                'hero.stat3': '实时动态演算响应',
+                'canvas.label': 'LIVE FIELD',
+                'canvas.modeWaves': '波动干涉',
+                'canvas.modeGravity': '引力轨道',
+                'canvas.modePrism': '棱镜光场',
+                'canvas.hint': '移动光标扰动场 · 点击释放波纹',
+                'domains.eyebrow': '01 — SIX REALMS OF PHYSICS',
+                'domains.title': '六大物理探索领域',
+                'domains.subtitle': '从宏观天体力学到微观量子概率云，选择任意学科展厅开启沉浸式交互探索。',
+                'domains.mechanics.title': '力学',
+                'domains.mechanics.desc': '力与运动、碰撞与动量守恒',
+                'domains.em.title': '电磁学',
+                'domains.em.desc': '3D 静电场、磁场与带电粒子',
+                'domains.waves.title': '振动与波动',
+                'domains.waves.desc': '简谐运动、多普勒与二维干涉',
+                'domains.optics.title': '光学',
+                'domains.optics.desc': '几何成像、双缝干涉与光色散',
+                'domains.atomic.title': '原子物理与近代物理',
+                'domains.atomic.desc': '电子云、量子跃迁与狭义相对论',
+                'domains.inter.title': '交叉领域与实验技能',
+                'domains.inter.desc': '数据分析、精密仪器与误差处理',
+                'domains.junior.title': '初中物理启蒙展区',
+                'domains.junior.desc': '直观启蒙物理实验，为科学好奇心打下温柔坚实的地基',
+                'domains.junior.badge': '即将上线',
+                'domains.junior.cta': '预约探索',
+                'modules.eyebrow': '02 — CURATED SIMULATIONS',
+                'modules.title': '精选互动实验',
+                'modules.subtitle': '严选六大领域的代表性交互实验。实时调节物理参数，亲眼见证规律背后的几何秩序。',
+                'modules.m1.title': '动量守恒模型',
+                'modules.m1.desc': '探索人船模型、弹性与非弹性碰撞等经典系统中的动量守恒规律。',
+                'modules.m2.title': '静电场模拟 (3D)',
+                'modules.m2.desc': '自由放置正负点电荷，实时观测三维空间电场线与等势面分布。',
+                'modules.m3.title': '波的二维干涉',
+                'modules.m3.desc': '观察双波源在二维平面上产生的干涉叠加图样，支持多种经典视觉渲染风格。',
+                'modules.m4.title': '双缝干涉测波长',
+                'modules.m4.desc': '探索光的波动本性，实时调节缝距、屏距与光波波长，测量明暗条纹间距。',
+                'modules.m5.title': '狭义相对论',
+                'modules.m5.desc': '通过时空图与实时洛伦兹变换，直观体验时间膨胀与尺缩效应。',
+                'modules.m6.title': '数据分析与处理',
+                'modules.m6.desc': '学习物理实验数据的统计分析、误差棒处理与科学图形拟合方法。',
+                'modules.startLab': '进入实验',
+                'modules.startLearning': '前往实验专区',
+                'about.eyebrow': '03 — STORY & METHODOLOGY',
+                'about.title': '关于本项目',
+                'about.missionTitle': '项目初心 · THE VISION',
+                'about.missionP1': '本项目旨在通过交互式可视化模拟，帮助高中生直观理解物理概念与底层原理。每个模拟都经过精心设计，既贴合教学大纲，也希望能褪去物理枯燥冰冷的外衣，呈现科学本身的秩序与美感。',
+                'about.missionP2': '通过亲手调节参数、观察动态演化，学习者可以主动发现规律，培养真正的物理直觉与科学思维。',
+                'about.authorTitle': '关于作者',
+                'about.authorDesc': 'Lisa，AI 教育资深研究者，个人网站持续打磨中。公众号：',
+                'about.wechatName': 'Lisa是个机器人',
+                'about.tipsEyebrow': 'INQUIRY NOTES',
+                'about.tipsTitle': '教学与探究建议',
+                'about.tip1': '将动态模拟演示与课堂讲解结合，让抽象规律一目了然',
+                'about.tip2': '自由拨动滑块进行对照实验，在自主探索中提出并验证猜想',
+                'about.tip3': '先预测物理现象的变化趋势再运行动画，深刻内化核心原理',
+                'about.tip4': '结合日常生活中的光影与力学现象，体会科学与自然的统一',
+                'footer.replay': '重播棱镜入场动画'
+            },
+            en: {
+                'page.title': 'Atelier Physics | Luminous Interactive Physics Lab',
+                'curtain.title': 'Atelier Physics',
+                'curtain.sub': 'LUMINOUS INTERACTIVE VISUALIZATION',
+                'nav.intro': 'Overview',
+                'nav.categories': '6 Domains',
+                'nav.simulations': 'Featured Labs',
+                'nav.about': 'About',
+                'hero.eyebrow': 'HIGH SCHOOL PHYSICS · INTERACTIVE VISUALIZATION',
+                'hero.line1': 'Where Laws of Nature',
+                'hero.line2': 'Become Luminous & Alive',
+                'hero.desc': 'Transform abstract equations into tactile, real-time visual experiments. Tune physical parameters, bend fields and waves, and cultivate enduring scientific intuition.',
+                'hero.ctaStart': 'Begin Exploring',
+                'hero.audioGuide': 'Audio Guide',
+                'hero.stat1': 'Core Physics Realms',
+                'hero.stat2': 'Interactive Simulations',
+                'hero.stat3': 'Real-Time Simulation Engine',
+                'canvas.label': 'LIVE FIELD',
+                'canvas.modeWaves': 'Wave Field',
+                'canvas.modeGravity': 'Orbital Gravity',
+                'canvas.modePrism': 'Prism Caustics',
+                'canvas.hint': 'Move to bend field · Click to emit wave',
+                'domains.eyebrow': '01 — SIX REALMS OF PHYSICS',
+                'domains.title': 'Six Realms of Physics',
+                'domains.subtitle': 'From celestial mechanics to quantum probability clouds, step into any gallery to explore interactively.',
+                'domains.mechanics.title': 'Mechanics',
+                'domains.mechanics.desc': 'Forces, motion, collisions & momentum',
+                'domains.em.title': 'Electromagnetism',
+                'domains.em.desc': '3D electric fields, magnets & charged particles',
+                'domains.waves.title': 'Waves & Oscillations',
+                'domains.waves.desc': 'Harmonic motion, Doppler & 2D interference',
+                'domains.optics.title': 'Optics',
+                'domains.optics.desc': 'Geometric imaging, double-slit & dispersion',
+                'domains.atomic.title': 'Atomic & Modern Physics',
+                'domains.atomic.desc': 'Electron clouds, quantum jumps & relativity',
+                'domains.inter.title': 'Interdisciplinary & Lab Skills',
+                'domains.inter.desc': 'Data analysis, precision tools & error bars',
+                'domains.junior.title': 'Junior High Physics Gallery',
+                'domains.junior.desc': 'Foundational visual labs to spark lasting scientific curiosity',
+                'domains.junior.badge': 'Coming Soon',
+                'domains.junior.cta': 'Preview Notice',
+                'modules.eyebrow': '02 — CURATED SIMULATIONS',
+                'modules.title': 'Curated Interactive Labs',
+                'modules.subtitle': 'Signature simulations representing all six realms. Adjust parameters live and watch physical order emerge.',
+                'modules.m1.title': 'Momentum Conservation',
+                'modules.m1.desc': 'Explore conservation of momentum across human-boat, elastic, and inelastic collision systems.',
+                'modules.m2.title': '3D Electric Field Lab',
+                'modules.m2.desc': 'Place point charges freely and inspect 3D electric field lines and equipotential surfaces.',
+                'modules.m3.title': '2D Wave Interference',
+                'modules.m3.desc': 'Observe two coherent sources interfering in a 2D medium with multiple visual modes.',
+                'modules.m4.title': 'Double-Slit Wavelength',
+                'modules.m4.desc': 'Discover the wave nature of light by tuning slit spacing and measuring interference fringes.',
+                'modules.m5.title': 'Special Relativity',
+                'modules.m5.desc': 'Explore time dilation and length contraction through spacetime diagrams and Lorentz transformations.',
+                'modules.m6.title': 'Data Analysis & Fitting',
+                'modules.m6.desc': 'Master statistical analysis, error bars, and curve fitting for physics experiments.',
+                'modules.startLab': 'Launch Simulation',
+                'modules.startLearning': 'Visit Lab Gallery',
+                'about.eyebrow': '03 — STORY & METHODOLOGY',
+                'about.title': 'About This Project',
+                'about.missionTitle': 'THE VISION',
+                'about.missionP1': 'This platform brings high school physics to life through interactive visual simulations. Each experiment is crafted to align with curriculum rigor while revealing the quiet elegance and symmetry behind physical laws.',
+                'about.missionP2': 'By adjusting parameters firsthand and watching dynamic systems evolve, learners uncover principles naturally and develop genuine scientific intuition.',
+                'about.authorTitle': 'About the Creator',
+                'about.authorDesc': 'Lisa — Senior AI Education Researcher & independent web creator. WeChat Official Account: ',
+                'about.wechatName': 'Lisa is a Robot (Lisa是个机器人)',
+                'about.tipsEyebrow': 'INQUIRY NOTES',
+                'about.tipsTitle': 'Teaching & Inquiry Notes',
+                'about.tip1': 'Pair live simulations with classroom explanations so abstract ideas clarify instantly',
+                'about.tip2': 'Adjust sliders freely to run controlled trials and test your own hypotheses',
+                'about.tip3': 'Predict the evolution of a system before running it to deepen conceptual recall',
+                'about.tip4': 'Connect simulations to everyday light and motion to appreciate nature’s unity',
+                'footer.replay': 'Replay Prism Intro'
+            }
+        };
+
+        function runHomeCurtain() {
+            const curtain = document.getElementById('intro-curtain');
+            if (!curtain) {
+                document.body.classList.add('hero-entered');
+                return;
+            }
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                curtain.classList.add('curtain-dismissed');
+                document.body.classList.add('hero-entered');
+                return;
+            }
+            curtain.classList.remove('curtain-dismissed');
+            document.body.classList.remove('hero-entered');
+
+            const dismiss = () => {
+                curtain.classList.add('curtain-dismissed');
+                setTimeout(() => document.body.classList.add('hero-entered'), 120);
+            };
+            const timer = setTimeout(dismiss, 1450);
+            curtain.addEventListener('click', () => {
+                clearTimeout(timer);
+                dismiss();
+            }, { once: true });
+        }
+
+        function initHeroCanvas() {
+            const canvas = document.getElementById('hero-canvas');
+            const coordsEl = document.getElementById('canvas-coords');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = 0, height = 0, dpr = 1;
+            let mode = 'waves';
+            let time = 0;
+
+            const pointer = { x: 0.65, y: 0.45, active: false };
+            const impulses = [];
+
+            const orbiters = Array.from({ length: 58 }, (_, i) => {
+                const angle = (i / 58) * Math.PI * 2;
+                const dist = 75 + (i % 7) * 32 + Math.random() * 18;
+                const colors = ['#C86D2D', '#3AA89A', '#4B7DD1', '#8B6CD9', '#E6B450'];
+                return {
+                    angle, dist,
+                    speed: (0.004 + (1 / (dist * 0.18))) * (i % 2 === 0 ? 1 : 0.8),
+                    size: 1.8 + (i % 3) * 0.9,
+                    color: colors[i % colors.length],
+                    trail: []
+                };
+            });
+
+            const photons = Array.from({ length: 42 }, (_, i) => {
+                const palette = ['#E8834A', '#E6B450', '#3AA89A', '#4B7DD1', '#8B6CD9'];
+                return {
+                    x: Math.random() * 1400,
+                    y: Math.random() * 700,
+                    len: 50 + Math.random() * 90,
+                    speed: 1.4 + Math.random() * 1.8,
+                    angle: -0.18 + (i % 5) * 0.08,
+                    color: palette[i % palette.length],
+                    alpha: 0.16 + Math.random() * 0.22
+                };
+            });
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                pointer.x = (e.clientX - rect.left) / rect.width;
+                pointer.y = (e.clientY - rect.top) / rect.height;
+                pointer.active = true;
+                if (coordsEl) {
+                    coordsEl.textContent = `x: ${(pointer.x * 2 - 1).toFixed(2)} · y: ${(1 - pointer.y * 2).toFixed(2)}`;
                 }
             });
-        });
+            canvas.addEventListener('mouseleave', () => { pointer.active = false; });
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                impulses.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, r: 8, alpha: 0.75 });
+            });
 
-        // 物理领域下拉菜单
-        document.addEventListener('DOMContentLoaded', function() {
-            const categoryDropdown = document.getElementById('category-dropdown');
-            const categoryMenu = document.getElementById('category-menu');
-            
-            // 点击按钮时切换下拉菜单显示状态
-            if (categoryDropdown) {
-                categoryDropdown.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    categoryMenu.classList.toggle('hidden');
+            document.querySelectorAll('.mode-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    mode = btn.getAttribute('data-mode');
+                });
+            });
+
+            function drawWaveField() {
+                const anchorX = (pointer.active ? pointer.x : 0.72) * width;
+                const anchorY = (pointer.active ? pointer.y : 0.48) * height;
+                const huePalette = [
+                    'rgba(200, 109, 45, 0.24)',
+                    'rgba(230, 180, 80, 0.22)',
+                    'rgba(58, 168, 154, 0.22)',
+                    'rgba(75, 125, 209, 0.20)',
+                    'rgba(139, 108, 217, 0.18)'
+                ];
+                for (let r = 0; r < 9; r++) {
+                    const baseY = height * (0.2 + r * 0.08);
+                    ctx.beginPath();
+                    ctx.strokeStyle = huePalette[r % huePalette.length];
+                    ctx.lineWidth = r % 2 === 0 ? 1.5 : 1.0;
+                    for (let x = 0; x <= width; x += 14) {
+                        const dx = x - anchorX;
+                        const dy = baseY - anchorY;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const cursorWave = Math.exp(-dist / 240) * Math.sin(dist * 0.045 - time * 3.2) * 26;
+                        const y = baseY + Math.sin(x * 0.0085 + time * 1.15 + r * 0.55) * 18 + Math.cos(x * 0.015 - time * 0.8 + r * 0.3) * 8 + cursorWave;
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+                const cx = width * 0.75, cy = height * 0.48;
+                for (let k = 1; k <= 5; k++) {
+                    const radius = ((time * 24 + k * 42) % 210) + 18;
+                    const alpha = Math.max(0, (1 - radius / 228) * 0.16);
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(200, 109, 45, ${alpha.toFixed(3)})`;
+                    ctx.lineWidth = 1.2;
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            function drawOrbitalGravity() {
+                const cx = width * 0.72, cy = height * 0.48;
+                const mx = pointer.active ? pointer.x * width : cx;
+                const my = pointer.active ? pointer.y * height : cy;
+                [85, 145, 210, 275].forEach((r, idx) => {
+                    ctx.beginPath();
+                    ctx.strokeStyle = idx % 2 === 0 ? 'rgba(23, 21, 19, 0.07)' : 'rgba(200, 109, 45, 0.09)';
+                    ctx.lineWidth = 1;
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+                const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 78);
+                grad.addColorStop(0, 'rgba(200, 109, 45, 0.45)');
+                grad.addColorStop(0.5, 'rgba(230, 180, 80, 0.14)');
+                grad.addColorStop(1, 'rgba(230, 180, 80, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.fillStyle = '#171513';
+                ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                orbiters.forEach(p => {
+                    p.angle += p.speed;
+                    let tx = cx + Math.cos(p.angle) * p.dist;
+                    let ty = cy + Math.sin(p.angle) * (p.dist * 0.68);
+                    if (pointer.active) {
+                        const dx = mx - tx, dy = my - ty, d = Math.sqrt(dx * dx + dy * dy);
+                        if (d < 170) {
+                            const pull = (1 - d / 170) * 24;
+                            tx += (dx / (d + 1)) * pull;
+                            ty += (dy / (d + 1)) * pull;
+                        }
+                    }
+                    p.trail.push({ x: tx, y: ty });
+                    if (p.trail.length > 9) p.trail.shift();
+                    if (p.trail.length > 1) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = p.color;
+                        ctx.globalAlpha = 0.25;
+                        ctx.lineWidth = 1.2;
+                        ctx.moveTo(p.trail[0].x, p.trail[0].y);
+                        for (let i = 1; i < p.trail.length; i++) ctx.lineTo(p.trail[i].x, p.trail[i].y);
+                        ctx.stroke();
+                        ctx.globalAlpha = 1;
+                    }
+                    ctx.beginPath();
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = 0.78;
+                    ctx.arc(tx, ty, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
                 });
             }
-            
-            // 点击页面其他地方时关闭下拉菜单
-            document.addEventListener('click', function(e) {
-                if (categoryDropdown && !categoryDropdown.contains(e.target) && 
-                    categoryMenu && !categoryMenu.contains(e.target)) {
-                    categoryMenu.classList.add('hidden');
+
+            function drawPrismCaustics() {
+                const px = width * 0.68, py = height * 0.46;
+                const tilt = pointer.active ? (pointer.y - 0.5) * 0.35 : Math.sin(time * 0.6) * 0.08;
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(200, 109, 45, 0.42)';
+                ctx.lineWidth = 2.4;
+                ctx.moveTo(width * 0.34, py + 40 + tilt * 120);
+                ctx.lineTo(px - 34, py);
+                ctx.stroke();
+
+                const colors = ['#E8834A', '#E6B450', '#3AA89A', '#4B7DD1', '#8B6CD9'];
+                colors.forEach((col, i) => {
+                    const spread = (i - 2) * 0.14 + tilt;
+                    const endX = width + 40;
+                    const endY = py + Math.tan(spread) * (endX - px);
+                    const g = ctx.createLinearGradient(px + 25, py, endX, endY);
+                    g.addColorStop(0, col);
+                    g.addColorStop(1, 'rgba(250, 247, 242, 0)');
+                    ctx.beginPath();
+                    ctx.strokeStyle = g;
+                    ctx.globalAlpha = 0.36;
+                    ctx.lineWidth = 16;
+                    ctx.moveTo(px + 20, py + (i - 2) * 4);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+                    ctx.globalAlpha = 0.65;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(px + 20, py + (i - 2) * 4);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                });
+
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(tilt * 0.5);
+                ctx.beginPath();
+                ctx.moveTo(0, -56);
+                ctx.lineTo(52, 42);
+                ctx.lineTo(-52, 42);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(23, 21, 19, 0.32)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+
+                photons.forEach(ph => {
+                    ph.x += Math.cos(ph.angle + tilt) * ph.speed;
+                    ph.y += Math.sin(ph.angle + tilt) * ph.speed;
+                    if (ph.x > width + 100) ph.x = -80;
+                    if (ph.y < -60) ph.y = height + 40;
+                    if (ph.y > height + 60) ph.y = -40;
+                    ctx.beginPath();
+                    ctx.strokeStyle = ph.color;
+                    ctx.globalAlpha = ph.alpha;
+                    ctx.lineWidth = 1.4;
+                    ctx.moveTo(ph.x, ph.y);
+                    ctx.lineTo(ph.x - Math.cos(ph.angle) * ph.len, ph.y - Math.sin(ph.angle) * ph.len);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                });
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, width, height);
+                time += 0.016;
+                if (mode === 'waves') drawWaveField();
+                else if (mode === 'gravity') drawOrbitalGravity();
+                else drawPrismCaustics();
+
+                for (let i = impulses.length - 1; i >= 0; i--) {
+                    const imp = impulses[i];
+                    imp.r += 4.2;
+                    imp.alpha *= 0.95;
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(200, 109, 45, ${imp.alpha.toFixed(3)})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.arc(imp.x, imp.y, imp.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(58, 168, 154, ${(imp.alpha * 0.7).toFixed(3)})`;
+                    ctx.lineWidth = 1;
+                    ctx.arc(imp.x, imp.y, Math.max(2, imp.r * 0.65), 0, Math.PI * 2);
+                    ctx.stroke();
+                    if (imp.alpha < 0.02) impulses.splice(i, 1);
                 }
-            });
+                requestAnimationFrame(render);
+            }
+            render();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            runHomeCurtain();
+            initHeroCanvas();
+            AtelierCore.initMotionSuite();
+            AtelierCore.initI18N(HOME_I18N);
+
+            const replayBtn = document.getElementById('replay-intro-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    setTimeout(runHomeCurtain, 280);
+                });
+            }
         });
-
-        // 测试 Math.js
-        console.log(math.sqrt(-4)); // 应该输出 2i
-
-        // 测试 p5.js
-        console.log(p5); // 应该输出 p5 对象
-
-        // 测试 Three.js
-        console.log(THREE); // 应该输出 THREE 对象
     </script>
 </body>
-</html> 
+</html>

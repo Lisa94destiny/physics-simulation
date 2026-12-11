@@ -2,7 +2,7 @@
 const allExperiments = [
     {
         title: "双缝干涉",
-        category: "光学与现代物理",
+        category: "光学",
         url: "simulations/optics-modern/double-slit.html",
         tags: ["光的干涉", "衍射", "波动光学", "杨氏实验", "双缝"]
     },
@@ -44,7 +44,7 @@ const allExperiments = [
     },
     {
         title: "狭义相对论",
-        category: "光学与现代物理",
+        category: "原子物理与近代物理",
         url: "simulations/optics-modern/relativity/relativity.html",
         tags: ["爱因斯坦", "相对论", "时间膨胀", "长度收缩", "相对性"]
     },
@@ -96,7 +96,7 @@ const allExperiments = [
 const popularExperiments = [
     {
         title: "双缝干涉",
-        category: "光学与现代物理",
+        category: "光学",
         url: "simulations/optics-modern/double-slit.html"
     },
     {

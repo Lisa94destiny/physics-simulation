@@ -3,437 +3,348 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>交叉领域与实验技能 - 物理可视化教学平台</title>
-    <!-- Tailwind CSS -->
+    <title>交叉领域与实验技能 · Atelier Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Math.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.12.0/math.min.js"></script>
-    <!-- p5.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
-    <!-- Font Awesome -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', '"Noto Serif SC"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        alabaster: '#FAF7F2', parchment: '#F2ECE3', obsidian: '#171513',
+                        stone: '#5B554E', muted: '#8F877E', amberburn: '#C86D2D',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/atelier-theme.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- 搜索组件 -->
     <script src="search.js" defer></script>
-    <!-- 自定义样式 -->
-    <style>
-        /* 自定义颜色变量 */
-        :root {
-            --primary: #4B5563;
-            --primary-light: #9CA3AF;
-            --secondary: #F97316;
-            --accent: #3B82F6;
-            --dark: #111827;
-            --light: #F9FAFB;
-            --gray: #6B7280;
-            --light-gray: #E5E7EB;
-        }
-        
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            color: var(--dark);
-            background-color: var(--light);
-        }
-        
-        .card {
-            transition: all 0.3s ease;
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-        
-        .btn {
-            transition: transform 0.2s ease;
-        }
-        
-        .btn:hover {
-            transform: scale(1.05);
-        }
-        
-        input:focus, select:focus, textarea:focus {
-            box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.3);
-            border-color: #5E6AD2;
-        }
-    </style>
+    <script src="../assets/js/atelier-core.js" defer></script>
 </head>
-<body>
-    <!-- 导航栏 -->
-    <nav class="bg-white shadow-sm sticky top-0 z-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <a href="../index.html" class="flex items-center text-xl font-semibold text-gray-800">
-                        <i class="fas fa-arrow-left mr-2 text-indigo-600"></i>
-                        返回首页
-                    </a>
-                </div>
-                <div class="flex items-center space-x-4">
+<body class="selection:bg-[#F3D8BE] selection:text-obsidian">
+    <div class="grain-overlay"></div>
+    <div id="scroll-progress"></div>
+    <div id="cursor-glow"></div>
+
+    <!-- Bespoke Interdisciplinary Opening Curtain: Precision Instrument Modular Assembly -->
+    <div id="intro-curtain" role="dialog" aria-label="Interdisciplinary intro" title="点击跳过 / Click to enter">
+        <canvas id="curtain-canvas"></canvas>
+        <div class="curtain-label-box mt-48 sm:mt-56">
+            <p class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian tracking-wide" data-i18n="curtain.title">交叉领域与实验技能</p>
+            <p class="font-mono text-[11px] uppercase tracking-[0.26em] text-muted mt-2" data-i18n="curtain.sub">06 · INTERDISCIPLINARY · PRECISION &amp; DATA LAB</p>
+        </div>
+    </div>
+
+    <nav id="main-nav" class="luminous-nav sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="flex justify-between items-center h-[72px]">
+                <a href="../index.html" class="flex items-center gap-3.5 group">
+                    <div class="w-10 h-10 rounded-full border border-obsidian/15 bg-white/80 flex items-center justify-center shadow-sm group-hover:border-amberburn/50 transition-colors">
+                        <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="18" cy="18" r="14" stroke="#171513" stroke-opacity="0.16" stroke-width="1.1"/>
+                            <polygon points="18,7.5 26.5,24 9.5,24" stroke="#171513" stroke-width="1.5" stroke-linejoin="round" fill="rgba(200,109,45,0.08)"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-xl font-bold tracking-tight text-obsidian leading-none" data-i18n="brand.title">物理可视化教学</span>
+                        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-muted mt-1 leading-none" data-i18n="brand.subtitle">ATELIER PHYSICS</span>
+                    </div>
+                </a>
+
+                <div class="hidden md:flex items-center gap-7">
+                    <a href="../index.html" class="nav-link" data-i18n="nav.home">返回首页</a>
                     <div class="relative">
-                        <button id="category-dropdown" class="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-teal-600 hover:bg-gray-50">
-                            <span>物理领域</span>
-                            <i class="fas fa-chevron-down ml-1"></i>
+                        <button id="category-dropdown" type="button" class="nav-link inline-flex items-center gap-1.5">
+                            <span data-i18n="nav.domains">六大领域</span>
+                            <i class="fas fa-chevron-down text-[10px] opacity-60"></i>
                         </button>
-                        <div id="category-menu" class="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-20">
-                            <div class="py-1" role="menu" aria-orientation="vertical">
-                                <a href="mechanics.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">力学</a>
-                                <a href="electromagnetism.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">电磁学</a>
-                                <a href="waves.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">振动与波动</a>
-                                <a href="optics-modern.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">光学与现代物理</a>
-                                <a href="interdisciplinary.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 font-semibold" role="menuitem">交叉领域与实验技能</a>
-                            </div>
+                        <div id="category-menu" class="domain-dropdown hidden absolute left-0 mt-3 w-64 p-2 z-50">
+                            <a href="mechanics.html" class="domain-dropdown-item"><span data-i18n="nav.mechanics">力学</span><span class="font-mono text-[10px] text-muted">01</span></a>
+                            <a href="electromagnetism.html" class="domain-dropdown-item"><span data-i18n="nav.em">电磁学</span><span class="font-mono text-[10px] text-muted">02</span></a>
+                            <a href="waves.html" class="domain-dropdown-item"><span data-i18n="nav.waves">振动与波动</span><span class="font-mono text-[10px] text-muted">03</span></a>
+                            <a href="optics-modern.html" class="domain-dropdown-item"><span data-i18n="nav.optics">光学</span><span class="font-mono text-[10px] text-muted">04</span></a>
+                            <a href="atomic-modern.html" class="domain-dropdown-item"><span data-i18n="nav.atomic">原子物理与近代物理</span><span class="font-mono text-[10px] text-muted">05</span></a>
+                            <a href="interdisciplinary.html" class="domain-dropdown-item is-current"><span data-i18n="nav.inter">交叉领域与实验技能</span><span class="font-mono text-[10px] text-amberburn">06</span></a>
                         </div>
                     </div>
+                    <a href="#modules" class="nav-link" data-i18n="nav.modules">实验模块</a>
                 </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:flex items-center space-x-4">
+                        <button id="lang-toggle-btn" type="button" class="lang-toggle" aria-label="Switch Language">
+                            <span class="lang-option active" data-lang="zh">中</span>
+                            <span class="lang-option" data-lang="en">EN</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button id="lang-toggle-mobile" type="button" class="lang-toggle" aria-label="Switch Language">
+                            <span class="lang-option active" data-lang="zh">中</span>
+                            <span class="lang-option" data-lang="en">EN</span>
+                        </button>
+                        <button id="mobile-menu-button" type="button" class="w-9 h-9 rounded-full bg-white/80 border border-obsidian/10 flex items-center justify-center text-stone">
+                            <i class="fas fa-bars text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-alabaster/95 backdrop-blur-xl border-b border-obsidian/10">
+            <div class="px-2 pt-2 pb-3 space-y-1 px-5">
+                <a href="../index.html" class="block px-3 py-2 rounded-xl text-sm font-semibold text-obsidian" data-i18n="nav.home">返回首页</a>
+                <a href="mechanics.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.mechanics">力学</a>
+                <a href="electromagnetism.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.em">电磁学</a>
+                <a href="waves.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.waves">振动与波动</a>
+                <a href="optics-modern.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.optics">光学</a>
+                <a href="atomic-modern.html" class="block px-3 py-2 rounded-xl text-sm text-stone" data-i18n="nav.atomic">原子物理与近代物理</a>
+                <a href="interdisciplinary.html" class="block px-3 py-2 rounded-xl text-sm font-semibold text-amberburn" data-i18n="nav.inter">交叉领域与实验技能</a>
             </div>
         </div>
     </nav>
 
-    <!-- 主要内容 -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- 交叉领域与实验技能介绍 -->
-        <section class="mb-12">
-            <div class="bg-gradient-to-r from-gray-700 to-gray-500 rounded-xl shadow-lg overflow-hidden">
-                <div class="md:flex">
-                    <div class="md:flex-1 p-8 md:p-12 text-white">
-                        <h1 class="text-3xl md:text-4xl font-bold mb-4">交叉领域与实验技能</h1>
-                        <p class="text-lg md:text-xl mb-6 opacity-90">打破学科边界，掌握实验方法</p>
-                        <p class="mb-8 opacity-80">探索物理学与其他学科的交叉领域，学习数据分析、实验设计与仪器操作等关键技能，为科学研究和实际应用奠定基础。</p>
-                    </div>
-                    <div class="md:flex-1 flex items-center justify-center p-8 md:p-12 bg-teal-800 bg-opacity-30">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="rounded-lg shadow-lg max-h-80 w-full" style="background-color: rgba(255,255,255,0.1)">
-                            <!-- 显微镜 -->
-                            <rect x="80" y="120" width="40" height="20" rx="2" fill="#ffffff" opacity="0.8"/>
-                            <rect x="90" y="140" width="20" height="10" rx="1" fill="#ffffff" opacity="0.8"/>
-                            <rect x="95" y="70" width="10" height="50" fill="#ffffff" opacity="0.8"/>
-                            <!-- 转盘 -->
-                            <circle cx="100" cy="60" r="20" fill="#ffffff" opacity="0.6"/>
-                            <circle cx="100" cy="60" r="15" fill="none" stroke="#ffffff" stroke-width="2"/>
-                            <!-- 数据图表 -->
-                            <rect x="140" y="70" width="40" height="40" rx="2" fill="#ffffff" opacity="0.4"/>
-                            <polyline points="145,100 155,80 165,90 175,75" fill="none" stroke="#F97316" stroke-width="2"/>
-                            <!-- 化学烧杯 -->
-                            <path d="M 30,90 L 40,120 L 60,120 L 70,90" fill="none" stroke="#ffffff" stroke-width="2"/>
-                            <line x1="25" y1="90" x2="75" y2="90" stroke="#ffffff" stroke-width="2"/>
-                            <path d="M 40,100 Q 50,110 60,100" fill="none" stroke="#3B82F6" stroke-width="2"/>
-                            <!-- 连接线 -->
-                            <line x1="70" y1="100" x2="90" y2="100" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,2"/>
-                            <line x1="110" y1="100" x2="140" y2="100" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,2"/>
-                        </svg>
-                    </div>
+    <header class="relative overflow-hidden border-b border-obsidian/[0.06]">
+        <canvas id="domain-hero-canvas" class="absolute inset-0 w-full h-full pointer-events-auto cursor-crosshair"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/92 via-[#FAF7F2]/70 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 relative z-10 pointer-events-none">
+            <div class="max-w-2xl pointer-events-auto">
+                <div class="hero-stagger hero-d1 flex items-center gap-2 text-xs font-mono text-muted mb-5">
+                    <a href="../index.html" class="hover:text-obsidian transition-colors" data-i18n="nav.home">返回首页</a>
+                    <span>/</span>
+                    <span class="text-amberburn" data-i18n="nav.inter">交叉领域与实验技能</span>
+                </div>
+                <h1 class="hero-stagger hero-d2 font-serif text-4xl sm:text-6xl font-semibold text-obsidian tracking-tight leading-[1.12] mb-5">
+                    <span data-i18n="hero.title">交叉与实验 · </span><span class="italic serif-shimmer" data-i18n="hero.accent">精密测量与数据分析</span>
+                </h1>
+                <p class="hero-stagger hero-d3 text-base sm:text-lg text-stone leading-relaxed mb-8" data-i18n="hero.desc">
+                    掌握游标卡尺、螺旋测微器、光电门与科学数据拟合技巧，锤炼严谨而优雅的实证科学素养。
+                </p>
+
+                <div class="hero-stagger hero-d4 flex flex-wrap items-center gap-3">
+                    <button type="button" class="filter-pill active" data-filter="all" data-i18n="filter.all">全部实验 (5)</button>
+                    <button type="button" class="filter-pill" data-filter="wip" data-i18n="filter.wip">筹备中 (5)</button>
                 </div>
             </div>
-        </section>
+        </div>
+    </header>
 
-        <!-- 搜索和过滤部分 -->
-        <section class="mb-8">
-            <div class="bg-white rounded-xl shadow-md p-6">
-                <div class="md:flex md:items-center md:justify-between">
-                    <div class="relative md:w-1/2">
-                        <input type="text" id="search-input" placeholder="搜索交叉领域与实验技能模块..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent">
-                        <div class="absolute left-3 top-2.5 text-gray-400">
-                            <i class="fas fa-search"></i>
-                        </div>
-                    </div>
-                    <div class="mt-4 md:mt-0 flex space-x-3">
-                        <select id="filter-difficulty" class="rounded-md border border-gray-300 px-4 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent">
-                            <option value="all">所有难度</option>
-                            <option value="basic">基础</option>
-                            <option value="intermediate">中级</option>
-                            <option value="advanced">高级</option>
-                        </select>
-                        <select id="filter-category" class="rounded-md border border-gray-300 px-4 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent">
-                            <option value="all">所有分类</option>
-                            <option value="data">数据分析</option>
-                            <option value="experiment">实验设计</option>
-                            <option value="instrument">仪器使用</option>
-                            <option value="biophysics">生物物理</option>
-                            <option value="geophysics">地球物理</option>
-                            <option value="computation">计算物理</option>
-                        </select>
-                    </div>
+    <main id="modules" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- 1. 数据分析与误差处理 -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip">
+                <div class="art-stage bg-gradient-to-br from-[#EFF2EC] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="36" y1="98" x2="184" y2="98" stroke="#171513" stroke-opacity="0.3" stroke-width="1.3"/>
+                        <line x1="36" y1="24" x2="36" y2="98" stroke="#171513" stroke-opacity="0.3" stroke-width="1.3"/>
+                        <path d="M44 90 Q108 54 176 34" fill="none" stroke="#C86D2D" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="64" cy="80" r="3.5" fill="#171513"/>
+                        <circle cx="96" cy="66" r="3.5" fill="#171513"/>
+                        <circle cx="128" cy="54" r="3.5" fill="#3AA89A"/>
+                        <circle cx="160" cy="40" r="3.5" fill="#C86D2D"/>
+                    </svg>
                 </div>
-            </div>
-        </section>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m1.title">数据分析与误差处理</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m1.desc">学习实验数据处理方法，掌握逐差法、误差分析与线性回归拟合技巧。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
 
-        <!-- 模块列表 -->
-        <section class="mb-12">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">交叉领域与实验技能模块</h2>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 数据分析与误差处理 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="data" data-difficulty="basic">
-                    <div class="h-48 overflow-hidden bg-gray-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 坐标轴 -->
-                            <line x1="40" y1="150" x2="40" y2="50" stroke="#6B7280" stroke-width="2"/>
-                            <line x1="40" y1="150" x2="170" y2="150" stroke="#6B7280" stroke-width="2"/>
-                            <!-- 数据点 -->
-                            <circle cx="60" cy="120" r="4" fill="#2CA58D"/>
-                            <circle cx="80" cy="100" r="4" fill="#2CA58D"/>
-                            <circle cx="100" cy="90" r="4" fill="#2CA58D"/>
-                            <circle cx="120" cy="80" r="4" fill="#2CA58D"/>
-                            <circle cx="140" cy="70" r="4" fill="#2CA58D"/>
-                            <!-- 最佳拟合线 -->
-                            <line x1="50" y1="130" x2="150" y2="60" stroke="#F97316" stroke-width="2"/>
-                            <!-- 误差线 -->
-                            <line x1="60" y1="120" x2="60" y2="110" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="58" y1="110" x2="62" y2="110" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="80" y1="100" x2="80" y2="90" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="78" y1="90" x2="82" y2="90" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="100" y1="90" x2="100" y2="80" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="98" y1="80" x2="102" y2="80" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="120" y1="80" x2="120" y2="70" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="118" y1="70" x2="122" y2="70" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="140" y1="70" x2="140" y2="60" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="138" y1="60" x2="142" y2="60" stroke="#3B82F6" stroke-width="1"/>
-                            <!-- 坐标轴标签 -->
-                            <text x="35" y="45" font-size="10" fill="#111827">y</text>
-                            <text x="175" y="150" font-size="10" fill="#111827">x</text>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">数据分析与误差处理 <span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded">基础</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">学习实验数据处理方法，掌握误差分析、线性回归和图表可视化技巧。</p>
-                        <a href="#" class="inline-block bg-gray-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 2. 游标卡尺 -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip" style="transition-delay:0.06s;">
+                <div class="art-stage bg-gradient-to-br from-[#EFF2EC] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="28" y="48" width="164" height="22" rx="4" fill="rgba(255,255,255,0.85)" stroke="#171513" stroke-width="1.5"/>
+                        <path d="M28 70 L28 102 L44 86 L44 70" fill="#171513"/>
+                        <rect x="78" y="44" width="54" height="30" rx="4" fill="#C86D2D" fill-opacity="0.16" stroke="#C86D2D" stroke-width="1.4"/>
+                        <line x1="48" y1="48" x2="48" y2="57" stroke="#171513" stroke-width="1.2"/>
+                        <line x1="64" y1="48" x2="64" y2="55" stroke="#171513" stroke-width="1"/>
+                        <line x1="80" y1="48" x2="80" y2="57" stroke="#171513" stroke-width="1.2"/>
+                        <line x1="96" y1="48" x2="96" y2="55" stroke="#171513" stroke-width="1"/>
+                        <line x1="112" y1="48" x2="112" y2="57" stroke="#171513" stroke-width="1.2"/>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m2.title">游标卡尺</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m2.desc">直观练习 10/20/50 分度游标卡尺原理与快速准确读数技巧。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
 
-                <!-- 游标卡尺 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="instrument" data-difficulty="basic">
-                    <div class="h-48 overflow-hidden bg-gray-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 卡尺主体 -->
-                            <rect x="30" y="90" width="140" height="20" fill="#E5E7EB"/>
-                            <!-- 主尺刻度 -->
-                            <line x1="30" y1="90" x2="30" y2="85" stroke="#6B7280" stroke-width="1.5"/>
-                            <line x1="40" y1="90" x2="40" y2="85" stroke="#6B7280" stroke-width="1.5"/>
-                            <line x1="50" y1="90" x2="50" y2="85" stroke="#6B7280" stroke-width="1.5"/>
-                            <line x1="60" y1="90" x2="60" y2="85" stroke="#6B7280" stroke-width="1.5"/>
-                            <line x1="70" y1="90" x2="70" y2="85" stroke="#6B7280" stroke-width="1.5"/>
-                            <line x1="80" y1="90" x2="80" y2="85" stroke="#6B7280" stroke-width="1.5"/>
-                            <line x1="90" y1="90" x2="90" y2="85" stroke="#6B7280" stroke-width="1.5"/>
-                            <line x1="100" y1="90" x2="100" y2="85" stroke="#6B7280" stroke-width="1.5"/>
-                            <!-- 游标 -->
-                            <rect x="80" y="90" width="40" height="10" fill="#9CA3AF"/>
-                            <!-- 游标刻度 -->
-                            <line x1="85" y1="100" x2="85" y2="105" stroke="#111827" stroke-width="1"/>
-                            <line x1="90" y1="100" x2="90" y2="105" stroke="#111827" stroke-width="1"/>
-                            <line x1="95" y1="100" x2="95" y2="105" stroke="#111827" stroke-width="1"/>
-                            <line x1="100" y1="100" x2="100" y2="105" stroke="#111827" stroke-width="1"/>
-                            <line x1="105" y1="100" x2="105" y2="105" stroke="#111827" stroke-width="1"/>
-                            <line x1="110" y1="100" x2="110" y2="105" stroke="#111827" stroke-width="1"/>
-                            <!-- 待测物品 -->
-                            <circle cx="65" cy="125" r="10" fill="#3B82F6" opacity="0.6"/>
-                            <!-- 卡尺爪 -->
-                            <path d="M 30,90 L 30,130 L 40,130" stroke="#6B7280" stroke-width="2" fill="none"/>
-                            <path d="M 90,100 L 90,130 L 80,130" stroke="#6B7280" stroke-width="2" fill="none"/>
-                            <!-- 读数指示 -->
-                            <line x1="85" y1="80" x2="85" y2="70" stroke="#F97316" stroke-width="1.5"/>
-                            <circle cx="85" cy="65" r="5" fill="#F97316"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">游标卡尺 <span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded">基础</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">学习游标卡尺的工作原理、使用方法以及读数技巧，实践精确测量物体尺寸。</p>
-                        <a href="#" class="inline-block bg-gray-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 3. 螺旋测微器 -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip" style="transition-delay:0.12s;">
+                <div class="art-stage bg-gradient-to-br from-[#EFF2EC] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M44 65 C44 102, 108 102, 108 65" fill="none" stroke="#171513" stroke-width="5" stroke-linecap="round"/>
+                        <rect x="108" y="54" width="68" height="22" rx="4" fill="rgba(255,255,255,0.9)" stroke="#171513" stroke-width="1.5"/>
+                        <rect x="148" y="49" width="24" height="32" rx="3" fill="#C86D2D" fill-opacity="0.2" stroke="#C86D2D" stroke-width="1.4"/>
+                        <circle cx="76" cy="56" r="7" fill="#3AA89A"/>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m3.title">螺旋测微器</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m3.desc">模拟千分尺 0.01 mm 精密测量过程，掌握半毫米刻度与估读细节。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
 
-                <!-- 螺旋测微器 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="instrument" data-difficulty="intermediate">
-                    <div class="h-48 overflow-hidden bg-gray-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 测微器主体 -->
-                            <rect x="40" y="90" width="100" height="20" fill="#6B7280"/>
-                            <!-- 底座 -->
-                            <rect x="30" y="110" width="40" height="10" rx="2" fill="#6B7280"/>
-                            <!-- 刻度套筒 -->
-                            <rect x="70" y="85" width="30" height="30" rx="2" fill="#E5E7EB"/>
-                            <!-- 旋转鼓轮 -->
-                            <circle cx="120" cy="100" r="20" fill="#9CA3AF"/>
-                            <circle cx="120" cy="100" r="17" fill="#E5E7EB"/>
-                            <!-- 鼓轮刻度线 -->
-                            <line x1="120" y1="83" x2="120" y2="87" stroke="#111827" stroke-width="1"/>
-                            <line x1="137" y1="100" x2="133" y2="100" stroke="#111827" stroke-width="1"/>
-                            <line x1="120" y1="117" x2="120" y2="113" stroke="#111827" stroke-width="1"/>
-                            <line x1="103" y1="100" x2="107" y2="100" stroke="#111827" stroke-width="1"/>
-                            <!-- 倾斜刻度线，表示刻度 -->
-                            <line x1="130" y1="90" x2="127" y2="93" stroke="#111827" stroke-width="1"/>
-                            <line x1="130" y1="110" x2="127" y2="107" stroke="#111827" stroke-width="1"/>
-                            <line x1="110" y1="110" x2="113" y2="107" stroke="#111827" stroke-width="1"/>
-                            <line x1="110" y1="90" x2="113" y2="93" stroke="#111827" stroke-width="1"/>
-                            <!-- 待测物品 -->
-                            <rect x="40" y="95" width="20" height="10" fill="#3B82F6" opacity="0.6"/>
-                            <!-- 读数指示 -->
-                            <line x1="85" y1="75" x2="85" y2="65" stroke="#F97316" stroke-width="1.5"/>
-                            <circle cx="85" cy="60" r="5" fill="#F97316"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">螺旋测微器 <span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">掌握螺旋测微器的工作原理和使用方法，进行高精度的厚度和直径测量实验。</p>
-                        <a href="#" class="inline-block bg-gray-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 4. 光电门测速 -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip">
+                <div class="art-stage bg-gradient-to-br from-[#EFF2EC] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#EDE7F6] text-[#6B4EB3] text-[11px] font-semibold" data-i18n="level.medium">中级</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M84 32 V86 H136 V32" fill="none" stroke="#171513" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="86" y1="54" x2="134" y2="54" stroke="#E85D5D" stroke-width="1.6" stroke-dasharray="3 2"/>
+                        <rect x="96" y="44" width="28" height="18" rx="4" fill="#C86D2D"/>
+                        <line x1="36" y1="98" x2="184" y2="98" stroke="#171513" stroke-opacity="0.28" stroke-width="1.5"/>
+                    </svg>
                 </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m4.title">光电门测速</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m4.desc">利用挡光片通过光电门的极短时间测定瞬时速度与匀变速加速度。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
+                </div>
+            </article>
 
-                <!-- 光电门测速 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="instrument" data-difficulty="intermediate">
-                    <div class="h-48 overflow-hidden bg-gray-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 光电门支架 -->
-                            <rect x="40" y="60" width="5" height="80" fill="#6B7280"/>
-                            <rect x="140" y="60" width="5" height="80" fill="#6B7280"/>
-                            <!-- 光电门框架 -->
-                            <rect x="30" y="100" width="25" height="40" rx="2" fill="#9CA3AF"/>
-                            <rect x="130" y="100" width="25" height="40" rx="2" fill="#9CA3AF"/>
-                            <!-- 光束指示 -->
-                            <line x1="55" y1="120" x2="130" y2="120" stroke="#EF4444" stroke-width="1" stroke-dasharray="5,3"/>
-                            <!-- 移动物体 -->
-                            <rect x="80" y="110" width="20" height="20" fill="#3B82F6"/>
-                            <circle cx="85" cy="110" r="3" fill="#111827"/>
-                            <circle cx="95" cy="110" r="3" fill="#111827"/>
-                            <!-- 测速指示 -->
-                            <line x1="70" y1="140" x2="70" y2="180" stroke="#6B7280" stroke-width="1"/>
-                            <line x1="110" y1="140" x2="110" y2="180" stroke="#6B7280" stroke-width="1"/>
-                            <line x1="70" y1="180" x2="110" y2="180" stroke="#6B7280" stroke-width="1"/>
-                            <text x="85" y="175" font-size="8" text-anchor="middle" fill="#111827">Δt</text>
-                            <!-- 数显装置 -->
-                            <rect x="60" y="50" width="60" height="25" rx="3" fill="#111827"/>
-                            <rect x="65" y="55" width="50" height="15" rx="1" fill="#10B981"/>
-                            <text x="90" y="67" font-size="10" text-anchor="middle" fill="#111827">0.125 s</text>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">光电门测速 <span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-indigo-100 text-indigo-800 px-2 py-1 rounded">中级</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">利用光电门装置测量物体的速度，研究匀速运动、加速度和自由落体运动规律。</p>
-                        <a href="#" class="inline-block bg-gray-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+            <!-- 5. 打点计时器测速 -->
+            <article class="reveal-up gallery-card tilt-card module-card p-5 flex flex-col" data-status="wip" style="transition-delay:0.06s;">
+                <div class="art-stage bg-gradient-to-br from-[#EFF2EC] to-[#FAF7F2] h-48 flex items-center justify-center p-4 mb-5">
+                    <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#F5EAD8] text-[#9A621C] text-[11px] font-semibold" data-i18n="status.wip">未开发</span>
+                    <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#E5F2EE] text-[#287D72] text-[11px] font-semibold" data-i18n="level.basic">基础</span>
+                    <svg viewBox="0 0 220 130" class="w-full h-full art-svg" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="28" y="48" width="164" height="32" rx="4" fill="rgba(255,255,255,0.9)" stroke="#171513" stroke-width="1.3"/>
+                        <circle cx="48" cy="64" r="3" fill="#171513"/>
+                        <circle cx="68" cy="64" r="3" fill="#171513"/>
+                        <circle cx="96" cy="64" r="3" fill="#C86D2D"/>
+                        <circle cx="132" cy="64" r="3" fill="#C86D2D"/>
+                        <circle cx="176" cy="64" r="3.2" fill="#4B7DD1"/>
+                    </svg>
                 </div>
-
-                <!-- 打点计时器测速 -->
-                <div class="card bg-white rounded-xl shadow-md overflow-hidden" data-category="instrument" data-difficulty="basic">
-                    <div class="h-48 overflow-hidden bg-gray-50 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full p-4">
-                            <!-- 打点计时器 -->
-                            <rect x="40" y="60" width="40" height="30" rx="3" fill="#6B7280"/>
-                            <!-- 纸带 -->
-                            <path d="M 80,75 L 170,75" stroke="#E5E7EB" stroke-width="10"/>
-                            <!-- 打点 -->
-                            <circle cx="90" cy="75" r="2" fill="#111827"/>
-                            <circle cx="100" cy="75" r="2" fill="#111827"/>
-                            <circle cx="112" cy="75" r="2" fill="#111827"/>
-                            <circle cx="126" cy="75" r="2" fill="#111827"/>
-                            <circle cx="142" cy="75" r="2" fill="#111827"/>
-                            <circle cx="160" cy="75" r="2" fill="#111827"/>
-                            <!-- 测量过程 -->
-                            <line x1="90" y1="90" x2="90" y2="100" stroke="#F97316" stroke-width="1"/>
-                            <line x1="100" y1="90" x2="100" y2="100" stroke="#F97316" stroke-width="1"/>
-                            <line x1="90" y1="95" x2="100" y2="95" stroke="#F97316" stroke-width="1"/>
-                            <text x="95" y="105" font-size="6" text-anchor="middle" fill="#111827">Δx₁</text>
-                            
-                            <line x1="112" y1="90" x2="112" y2="100" stroke="#10B981" stroke-width="1"/>
-                            <line x1="126" y1="90" x2="126" y2="100" stroke="#10B981" stroke-width="1"/>
-                            <line x1="112" y1="95" x2="126" y2="95" stroke="#10B981" stroke-width="1"/>
-                            <text x="120" y="105" font-size="6" text-anchor="middle" fill="#111827">Δx₂</text>
-                            
-                            <line x1="142" y1="90" x2="142" y2="100" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="160" y1="90" x2="160" y2="100" stroke="#3B82F6" stroke-width="1"/>
-                            <line x1="142" y1="95" x2="160" y2="95" stroke="#3B82F6" stroke-width="1"/>
-                            <text x="150" y="105" font-size="6" text-anchor="middle" fill="#111827">Δx₃</text>
-                            
-                            <!-- 示意图 -->
-                            <rect x="60" y="120" width="80" height="30" rx="2" fill="#E5E7EB" opacity="0.6"/>
-                            <path d="M 70,135 L 130,135" stroke="#6B7280" stroke-width="1"/>
-                            <path d="M 70,135 L 90,125" stroke="#F97316" stroke-width="1.5"/>
-                            <path d="M 90,125 L 110,120" stroke="#10B981" stroke-width="1.5"/>
-                            <path d="M 110,120 L 130,125" stroke="#3B82F6" stroke-width="1.5"/>
-                            <text x="100" y="145" font-size="6" text-anchor="middle" fill="#111827">速度-时间图</text>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-semibold text-gray-800">打点计时器测速 <span class="text-xs font-medium bg-amber-100 text-amber-800 px-2 py-1 rounded ml-2">未开发</span></h3>
-                            <span class="text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded">基础</span>
-                        </div>
-                        <p class="text-gray-600 mb-4">使用打点计时器记录物体运动轨迹，分析纸带上的点距变化来研究物体的速度和加速度。</p>
-                        <a href="#" class="inline-block bg-gray-600 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-700 transition btn">
-                            <i class="fas fa-play mr-2"></i>开始实验
-                        </a>
-                    </div>
+                <div class="flex-1 flex flex-col px-1 relative z-10">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-2" data-i18n="m5.title">打点计时器测速</h3>
+                    <p class="text-sm text-stone leading-relaxed mb-6 flex-1" data-i18n="m5.desc">分析纸带上的相邻点迹间距 Δx，求解各计数点瞬时速度并绘制 v-t 图像。</p>
+                    <a href="#" data-wip-link="true" class="magnetic-btn btn-glass w-full py-2.5 text-sm"><span data-i18n="action.coming">敬请期待</span></a>
                 </div>
-            </div>
-        </section>
+            </article>
+        </div>
     </main>
 
-    <!-- 页脚 -->
-    <footer class="bg-gray-50 border-t border-gray-200 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="md:flex md:justify-between">
-                <div class="mb-8 md:mb-0">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">高中物理可视化教学平台</h3>
-                    <p class="text-gray-600">让抽象的物理概念变得直观易懂</p>
+    <footer class="bg-[#F2ECE3]/80 border-t border-obsidian/10 pt-14 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-obsidian/10">
+                <div class="md:col-span-5">
+                    <h3 class="font-serif text-2xl font-semibold text-obsidian mb-3" data-i18n="footer.brand">高中物理可视化教学平台</h3>
+                    <p class="text-sm text-stone max-w-sm leading-relaxed mb-5" data-i18n="footer.tagline">让抽象的物理规律在优雅的视觉交互中自然显现。</p>
+                    <div class="flex flex-wrap items-center gap-5">
+                        <button id="replay-intro-btn" type="button" class="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-amberburn hover:text-obsidian transition-colors">
+                            <i class="fas fa-microscope"></i>
+                            <span data-i18n="footer.replay">重播入场动效</span>
+                        </button>
+                        <a href="../index.html" class="inline-flex items-center gap-2 text-xs font-mono tracking-wider uppercase text-stone hover:text-obsidian transition-colors">
+                            <i class="fas fa-arrow-left"></i>
+                            <span data-i18n="action.backHome">返回主展厅</span>
+                        </a>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 gap-8 md:grid-cols-3">
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-800 mb-4">资源链接</h4>
-                        <ul class="space-y-2 text-sm text-gray-600">
-                            <li><a href="#" class="hover:text-teal-600">教学指南</a></li>
-                            <li><a href="#" class="hover:text-teal-600">常见问题</a></li>
-                            <li><a href="#" class="hover:text-teal-600">更新日志</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-semibold text-gray-800 mb-4">相关资源</h4>
-                        <ul class="space-y-2 text-sm text-gray-600">
-                            <li><a href="#" class="hover:text-teal-600">物理教学资料</a></li>
-                            <li><a href="#" class="hover:text-teal-600">实验指导</a></li>
-                            <li><a href="#" class="hover:text-teal-600">学习社区</a></li>
-                        </ul>
-                    </div>
+                <div class="md:col-span-3">
+                    <h4 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="footer.col1">六大领域</h4>
+                    <ul class="space-y-2 text-sm text-stone">
+                        <li><a href="mechanics.html" class="hover:text-obsidian" data-i18n="nav.mechanics">力学</a></li>
+                        <li><a href="electromagnetism.html" class="hover:text-obsidian" data-i18n="nav.em">电磁学</a></li>
+                        <li><a href="waves.html" class="hover:text-obsidian" data-i18n="nav.waves">振动与波动</a></li>
+                        <li><a href="optics-modern.html" class="hover:text-obsidian" data-i18n="nav.optics">光学</a></li>
+                        <li><a href="atomic-modern.html" class="hover:text-obsidian" data-i18n="nav.atomic">原子物理与近代物理</a></li>
+                        <li><a href="interdisciplinary.html" class="hover:text-obsidian" data-i18n="nav.inter">交叉领域与实验技能</a></li>
+                    </ul>
+                </div>
+                <div class="md:col-span-4">
+                    <h4 class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-4" data-i18n="footer.col2">探索与支持</h4>
+                    <ul class="space-y-2.5 text-sm text-stone">
+                        <li><a href="../index.html#about" class="hover:text-obsidian" data-i18n="footer.materials">物理教学资料</a></li>
+                        <li><a href="../index.html#simulations" class="hover:text-obsidian" data-i18n="footer.labGuide">实验指导</a></li>
+                        <li><a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" class="hover:text-obsidian" data-i18n="footer.community">学习社区</a></li>
+                    </ul>
                 </div>
             </div>
-            <div class="mt-8 pt-8 border-t border-gray-200 md:flex md:items-center md:justify-between">
-                <p class="text-sm text-gray-500">&copy; 2025 物理可视化教学平台. 保留所有权利.</p>
-                <div class="flex space-x-6 mt-4 md:mt-0">
-                    <a href="https://github.com/Lisa94destiny" target="_blank" class="text-gray-400 hover:text-teal-600">
-                        <i class="fab fa-github"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-teal-600">
-                        <i class="fab fa-weixin"></i>
-                    </a>
-                    <a href="#" class="text-gray-400 hover:text-teal-600">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 inline-block">
-                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                            <path d="M17 7L7 17M7 7l10 10" />
-                        </svg>
-                    </a>
-                    <a href="https://x.com/AIstardustX" target="_blank" class="text-gray-400 hover:text-teal-600">
-                        <i class="fab fa-twitter"></i>
-                    </a>
+            <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-muted font-mono" data-i18n="footer.copyright">&copy; 2025–2026 ATELIER PHYSICS · ALL RIGHTS RESERVED.</p>
+                <div class="flex items-center gap-3">
+                    <a href="https://github.com/Lisa94destiny" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-github text-sm"></i></a>
+                    <a href="https://mp.weixin.qq.com/s/6xAN75PEY5w5BvCPmh49Lw" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-weixin text-sm"></i></a>
+                    <a href="https://x.com/AIstardustX" target="_blank" class="w-9 h-9 rounded-full border border-obsidian/12 bg-white/70 flex items-center justify-center text-stone hover:text-obsidian"><i class="fab fa-twitter text-sm"></i></a>
                 </div>
             </div>
         </div>
     </footer>
+
+    <div id="luminous-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-obsidian text-alabaster text-xs font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4"></div>
+
+    <script>
+        const PAGE_DICT = {
+            zh: {
+                'page.title': '交叉领域与实验技能 · Atelier Physics',
+                'curtain.title': '交叉领域与实验技能',
+                'curtain.sub': '06 · INTERDISCIPLINARY · PRECISION & DATA LAB',
+                'hero.title': '交叉与实验 · ',
+                'hero.accent': '精密测量与数据分析',
+                'hero.desc': '掌握游标卡尺、螺旋测微器、光电门与科学数据拟合技巧，锤炼严谨而优雅的实证科学素养。',
+                'filter.all': '全部实验 (5)',
+                'filter.wip': '筹备中 (5)',
+                'm1.title': '数据分析与误差处理',
+                'm1.desc': '学习实验数据处理方法，掌握逐差法、误差分析与线性回归拟合技巧。',
+                'm2.title': '游标卡尺',
+                'm2.desc': '直观练习 10/20/50 分度游标卡尺原理与快速准确读数技巧。',
+                'm3.title': '螺旋测微器',
+                'm3.desc': '模拟千分尺 0.01 mm 精密测量过程，掌握半毫米刻度与估读细节。',
+                'm4.title': '光电门测速',
+                'm4.desc': '利用挡光片通过光电门的极短时间测定瞬时速度与匀变速加速度。',
+                'm5.title': '打点计时器测速',
+                'm5.desc': '分析纸带上的相邻点迹间距 Δx，求解各计数点瞬时速度并绘制 v-t 图像。'
+            },
+            en: {
+                'page.title': 'Interdisciplinary & Lab Skills · Atelier Physics',
+                'curtain.title': 'Interdisciplinary & Lab Skills',
+                'curtain.sub': '06 · INTERDISCIPLINARY · PRECISION & DATA LAB',
+                'hero.title': 'Lab & Data · ',
+                'hero.accent': 'Precision & Analysis',
+                'hero.desc': 'Master vernier calipers, micrometers, photogates, and scientific curve fitting for empirical physics.',
+                'filter.all': 'All Labs (5)',
+                'filter.wip': 'Coming Soon (5)',
+                'm1.title': 'Data Analysis & Errors',
+                'm1.desc': 'Practice uncertainty propagation, successive differences, and linear regression fitting.',
+                'm2.title': 'Vernier Caliper',
+                'm2.desc': 'Interactive practice reading 10, 20, and 50-division vernier scales with confidence.',
+                'm3.title': 'Micrometer Screw Gauge',
+                'm3.desc': 'Measure thickness to 0.01 mm precision while mastering half-millimeter sleeve readings.',
+                'm4.title': 'Photogate Velocimetry',
+                'm4.desc': 'Measure instantaneous velocity and acceleration from short light-gate interruption intervals.',
+                'm5.title': 'Ticker Timer Tape',
+                'm5.desc': 'Measure dot spacings Δx along paper tapes to plot velocity-time graphs.'
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            AtelierCore.initDomainCurtain('interdisciplinary');
+            AtelierCore.initDomainHeroCanvas('interdisciplinary');
+            AtelierCore.initMotionSuite();
+            AtelierCore.initI18N(PAGE_DICT);
+        });
+    </script>
 </body>
 </html>
